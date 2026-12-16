@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T18:47:30Z
-updated: 2026-12-16T18:54:30Z
+updated: 2026-12-16T19:22:44Z
 ---
 
 # Backend — Cafétéria Fédérée
@@ -19,11 +19,11 @@ Modèle : `.env.example` (copiez-le en `.env` sur votre poste ; ce fichier n'est
 | Variable | Obligatoire | Rôle |
 |---|---|---|
 | `DATABASE_URL` | oui, sans valeur par défaut | Base de développement, forme `postgresql+psycopg://utilisateur:motdepasse@hote:port/base`. Un mot de passe avec caractères spéciaux s'écrit encodé (`@` devient `%40`). |
-| `TEST_DATABASE_URL` | oui pour `pytest` | Base de TEST, distincte de la précédente (son nom doit contenir `test`). Sans elle, les tests échouent explicitement. |
+| `TEST_DATABASE_URL` | oui pour `pytest` | Base de TEST, distincte de la précédente (son nom doit contenir `test`). Lue dans le shell, sinon dans `.env`. Sans elle, les tests échouent explicitement. |
 | `ENVIRONMENT` | non (`development`) | `development` : logs lisibles ; sinon logs JSON. |
-| `LOG_LEVEL` | non (`INFO`) | Niveau de journalisation. |
+| `LOG_LEVEL` | non (`INFO`) | `TRACE`, `DEBUG`, `INFO`, `WARNING`, `ERROR` ou `CRITICAL` (casse indifférente). Une autre valeur empêche le démarrage. |
 
-Sans `DATABASE_URL`, l'application refuse de démarrer et nomme la variable manquante.
+Sans `DATABASE_URL` (ou avec une URL incomplète), l'application refuse de démarrer et nomme la variable, sans afficher sa valeur. Le shell est prioritaire sur `.env`.
 
 ## Installer et démarrer
 
@@ -34,12 +34,12 @@ uv sync
 uv run uvicorn app.main:app --port 8000
 ```
 
-- `GET /health` : `200` si PostgreSQL répond, `503` sinon (le corps ne contient ni adresse ni mot de passe). Aucun redémarrage du backend n'est nécessaire quand la base revient.
+- `GET /health` : `200` si PostgreSQL répond, `503` sinon, y compris si PostgreSQL est figé (réponse en moins de 3 s ; le corps ne contient ni adresse ni mot de passe). Aucun redémarrage du backend n'est nécessaire quand la base revient.
 - `GET /docs` : documentation OpenAPI.
 
 ## Tests
 
-Avec `TEST_DATABASE_URL` définie :
+Avec `TEST_DATABASE_URL` définie (shell ou `.env`) :
 
 ```bash
 uv run pytest

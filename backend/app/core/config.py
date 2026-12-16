@@ -1,9 +1,10 @@
 from pydantic import SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core.database_url import DATABASE_URL_PREFIX, check_database_url
 from app.core.exceptions import ConfigurationError
 
-DATABASE_URL_PREFIX = "postgresql+psycopg://"
+LOG_LEVELS = ("TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 
 class Settings(BaseSettings):
@@ -18,9 +19,16 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _check_database_url(cls, value: SecretStr) -> SecretStr:
-        if not value.get_secret_value().startswith(DATABASE_URL_PREFIX):
-            raise ValueError(f"doit commencer par {DATABASE_URL_PREFIX}")
+        check_database_url(value.get_secret_value())
         return value
+
+    @field_validator("log_level")
+    @classmethod
+    def _check_log_level(cls, value: str) -> str:
+        level = value.strip().upper()
+        if level not in LOG_LEVELS:
+            raise ValueError(f"valeurs admises : {', '.join(LOG_LEVELS)}")
+        return level
 
 
 def load_settings() -> Settings:
@@ -31,11 +39,18 @@ def load_settings() -> Settings:
         return Settings()
     except ValidationError as exc:
         names = sorted({str(error["loc"][0]).upper() for error in exc.errors() if error["loc"]})
-        raise ConfigurationError(
-            f"Configuration invalide : variable(s) d'environnement absente(s) ou incorrecte(s) : "
-            f"{', '.join(names)}. DATABASE_URL doit avoir la forme {DATABASE_URL_PREFIX}"
-            f"utilisateur:motdepasse@hote:port/base (voir backend/README.md)."
-        ) from None
+        message = (
+            "Configuration invalide : variable(s) d'environnement absente(s) ou incorrecte(s) : "
+            f"{', '.join(names)}."
+        )
+        if "DATABASE_URL" in names:
+            message += (
+                f" DATABASE_URL doit avoir la forme {DATABASE_URL_PREFIX}"
+                "utilisateur:motdepasse@hote:port/base (« @ » du mot de passe encodé en %40)."
+            )
+        if "LOG_LEVEL" in names:
+            message += f" LOG_LEVEL : valeurs admises {', '.join(LOG_LEVELS)}."
+        raise ConfigurationError(message + " Voir backend/README.md.") from None
 
 
 settings = load_settings()

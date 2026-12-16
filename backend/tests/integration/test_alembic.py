@@ -29,9 +29,10 @@ def test_alembic_accepts_a_percent_encoded_password(test_database_url):
     """Alembic interprète « % » dans ses options : un mot de passe encodé ne
     doit pas le casser."""
     url = make_url(test_database_url)
+    port = f":{url.port}" if url.port else ""
     encoded = (
-        f"{url.drivername}://{url.username}:{_percent_encode_everything(url.password)}"
-        f"@{url.host}:{url.port}/{url.database}"
+        f"{url.drivername}://{_percent_encode_everything(url.username)}:"
+        f"{_percent_encode_everything(url.password)}@{url.host}{port}/{url.database}"
     )
 
     result = subprocess.run(

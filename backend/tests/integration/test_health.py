@@ -69,3 +69,26 @@ def test_health_survives_a_dead_pooled_connection(client):
         )
 
     assert client.get("/health").status_code == 200
+
+
+def test_concurrent_calls_on_a_healthy_database_all_return_200(client, monkeypatch):
+    """Base saine : des appels simultanés attendent une place, ils ne sont pas
+    refusés. Le contrôle est ralenti (100 ms) pour que la file d'attente se
+    forme à coup sûr : 25 appels sur 2 places, soit environ 1,3 s au total."""
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+
+    from app.dal import dal_health
+
+    original_probe = dal_health._probe
+
+    def slow_probe(outcome, done):
+        time.sleep(0.1)
+        original_probe(outcome, done)
+
+    monkeypatch.setattr(dal_health, "_probe", slow_probe)
+
+    with ThreadPoolExecutor(max_workers=25) as pool:
+        codes = list(pool.map(lambda _: client.get("/health").status_code, range(25)))
+
+    assert codes == [200] * 25

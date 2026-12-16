@@ -6,20 +6,29 @@ Le test lit chaque fichier de app/ avec `ast` : imports absolus, relatifs
 """
 
 import ast
+import sys
 from pathlib import Path
 
 import pytest
 
 APP_DIR = Path(__file__).resolve().parents[2] / "app"
 LAYERS = {"entities", "dal", "bll", "api", "core"}
+ROOT_MODULES = {"main"}  # seul main.py est admis à la racine de app/ (avec __init__.py)
+
+# Réservés à la DAL : l'ORM et le pilote de base de données.
+STORAGE = {"sqlalchemy", "psycopg"}
+# Cadres web : refusés partout où le métier ne doit pas les connaître.
+WEB = {"fastapi", "starlette"}
 
 # couche -> modules interdits : couches internes et paquets externes.
+# « main » = app.main, que personne n'importe (c'est le point d'entrée).
 FORBIDDEN = {
-    "entities": {"dal", "bll", "api", "sqlalchemy", "fastapi"},
-    "dal": {"bll", "api", "fastapi"},
-    "bll": {"api", "sqlalchemy", "fastapi"},
-    "api": {"sqlalchemy"},
-    "core": {"entities", "dal", "bll", "api"},
+    "entities": {"dal", "bll", "api", "main"} | STORAGE | WEB,
+    "dal": {"bll", "api", "main"} | WEB,
+    "bll": {"api", "main"} | STORAGE | WEB,
+    "api": {"main"} | STORAGE,
+    "core": {"entities", "dal", "bll", "api", "main"} | STORAGE,
+    "root": STORAGE,  # app/main.py assemble l'application, sans toucher à la base
 }
 
 
@@ -46,7 +55,9 @@ def _imported_modules(module: str, is_package: bool, tree: ast.AST) -> set[str]:
 
 def find_violations(module: str, source: str, is_package: bool = False) -> list[str]:
     parts = module.split(".")
-    layer = parts[1] if len(parts) > 1 and parts[0] == "app" else None
+    if parts[0] != "app":
+        return []
+    layer = "root" if len(parts) <= 2 and (len(parts) == 1 or parts[1] in ROOT_MODULES) else parts[1]
     if layer not in FORBIDDEN:
         return []
 
@@ -72,11 +83,16 @@ def _app_modules():
 
 
 def test_every_app_file_belongs_to_a_known_layer():
-    unknown = [
-        module
-        for module, _, _ in _app_modules()
-        if len(module.split(".")) > 2 and module.split(".")[1] not in LAYERS
-    ]
+    unknown = []
+    for module, _, _ in _app_modules():
+        parts = module.split(".")
+        if len(parts) == 1 or (len(parts) == 2 and parts[1] in ROOT_MODULES):
+            continue
+        if len(parts) == 2 and parts[1] in LAYERS:  # __init__.py d'une couche
+            continue
+        if len(parts) > 2 and parts[1] in LAYERS:
+            continue
+        unknown.append(module)
 
     assert unknown == []
 
@@ -105,6 +121,19 @@ def test_app_respects_layer_direction():
         ("app.dal.dal_x", "from ..bll import bll_health"),
         ("app.api.health", "from sqlalchemy.orm import Session"),
         ("app.core.config", "from app import dal"),
+        ("app.core.config", "from sqlalchemy.engine import make_url"),
+        ("app.api.health", "import psycopg"),
+        ("app.bll.bll_x", "import psycopg"),
+        ("app.bll.bll_x", "from starlette.requests import Request"),
+        ("app.entities.ent_x", "from starlette import status"),
+        ("app.dal.dal_x", "from starlette.responses import Response"),
+        ("app.dal.dal_x", "from app import main"),
+        ("app.dal.dal_x", "from app.main import app"),
+        ("app.api.health", "from .. import main"),
+        ("app.bll.bll_x", "import app.main"),
+        ("app.core.logging", "from app.main import app"),
+        ("app.main", "from sqlalchemy import text"),
+        ("app.main", "import psycopg"),
     ],
 )
 def test_checker_detects_forbidden_imports(module, source):
@@ -121,7 +150,23 @@ def test_checker_detects_forbidden_imports(module, source):
         ("app.dal.dal_x", "from . import database"),
         ("app.api.health", "from app.bll import bll_health"),
         ("app.entities.ent_x", "from dataclasses import dataclass"),
+        ("app.dal.dal_x", "import psycopg"),
+        ("app.api.health", "from starlette.responses import Response"),
+        ("app.core.exception_handlers", "from fastapi import FastAPI"),
+        ("app.main", "from app.api import health"),
+        ("app.main", "from app.dal import database"),
     ],
 )
 def test_checker_accepts_allowed_imports(module, source):
     assert find_violations(module, source) == []
+
+
+def test_a_stray_module_at_the_app_root_is_detected(tmp_path, monkeypatch):
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "__init__.py").write_text("")
+    (tmp_path / "app" / "main.py").write_text("")
+    (tmp_path / "app" / "utils.py").write_text("")
+    monkeypatch.setattr(sys.modules[__name__], "APP_DIR", tmp_path / "app")
+
+    with pytest.raises(AssertionError):
+        test_every_app_file_belongs_to_a_known_layer()

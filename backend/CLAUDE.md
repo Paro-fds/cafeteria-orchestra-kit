@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T18:47:30Z
-updated: 2026-12-16T18:54:30Z
+updated: 2026-12-16T19:22:44Z
 ---
 
 # CLAUDE.md — Backend
@@ -13,7 +13,7 @@ Python 3.12, FastAPI, SQLAlchemy 2, Alembic, `psycopg` 3 synchrone (URL `postgre
 
 ## Couches et sens des imports
 
-`entities` ← `dal` ← `bll` ← `api`, avec `core` disponible pour tous. Seule la `dal` importe SQLAlchemy pour accéder à la base ; aucune règle métier dans `api`. Explication : `project-docs/_ARCHITECTURE_EXPLAINED.md` partie 1. Le test `tests/unit/test_architecture.py` fait échouer tout import interdit.
+`entities` ← `dal` ← `bll` ← `api`, avec `core` disponible pour tous. Seule la `dal` importe SQLAlchemy et `psycopg` ; aucune règle métier dans `api`. Explication : `project-docs/_ARCHITECTURE_EXPLAINED.md` partie 1. Le test `tests/unit/test_architecture.py` fait échouer tout import interdit.
 
 ## Conventions
 
