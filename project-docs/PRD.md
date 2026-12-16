@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T14:23:49Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T15:04:03Z
 ---
 
 # PRD — Plateforme de Cafétéria Fédérée
@@ -9,7 +9,7 @@ updated: 2026-12-16T14:23:49Z
 **Date :** 16 décembre 2026  
 **Produit :** Plateforme de Cafétéria Fédérée — Université d'État d'Haïti (UEH)
 
-> Ce document décrit le produit, ses utilisateurs, ses règles et son périmètre. Les choix d'architecture, de données, d'API et d'exploitation sont détaillés dans les cahiers des charges Développement et Opérations utilisés comme sources. L'état de livraison indiqué ici reprend l'état déclaré dans le PRD source ; il ne constitue pas à lui seul une preuve de recette technique.
+> Ce document décrit le produit, ses utilisateurs, ses règles et son périmètre. Les choix d'architecture, de données, d'API et d'exploitation sont détaillés dans les cahiers des charges Développement et Opérations utilisés comme sources. Le développement repart de zéro dans ce dépôt ; l'avancement est suivi dans `execution/EPIC_EXECUTION.md`.
 
 ## 1. Résumé
 
@@ -37,19 +37,19 @@ Les rôles déterminent les fonctions disponibles. L'autorisation est aussi limi
 
 ## 4. Portée du MVP
 
-Le PRD source v1.1 déclare les capacités ci-dessous implémentées. Cette mention décrit l'état déclaré du projet ; la recette, les tests automatisés et les preuves de livraison sont suivis séparément.
+Le MVP comprend les capacités ci-dessous.
 
-| Capacité | User stories | État déclaré dans le PRD source |
-|---|---|---|
-| Authentification et rôles | US-11 | Implémentée |
-| Consultation fédérée des cafétérias, statuts et menus | US-01, US-02 | Implémentée |
-| Commande à l'avance et réservation d'un créneau limité en capacité | US-03, US-05 | Implémentée |
-| Consultation du statut des commandes par l'étudiant | US-04 | Implémentée |
-| Gestion des produits, menus et horaires par le gérant | US-06, US-07 | Implémentée |
-| Traitement des commandes par le gérant | US-08 | Implémentée |
-| Statistiques de vente d'une cafétéria | US-09 | Implémentée |
-| Vue consolidée multi-cafétérias pour la direction | US-10 | Implémentée |
-| Attribution d'un gérant à une cafétéria par la direction | Transversale, nécessaire à US-06 à US-09 | Implémentée |
+| Capacité | User stories |
+|---|---|
+| Authentification et rôles | US-11 |
+| Consultation fédérée des cafétérias, statuts et menus | US-01, US-02 |
+| Commande à l'avance et réservation d'un créneau limité en capacité | US-03, US-05 |
+| Consultation du statut des commandes par l'étudiant | US-04 |
+| Gestion des produits, menus et horaires par le gérant | US-06, US-07 |
+| Traitement des commandes par le gérant | US-08 |
+| Statistiques de vente d'une cafétéria | US-09 |
+| Vue consolidée multi-cafétérias pour la direction | US-10 |
+| Attribution d'un gérant à une cafétéria par la direction | Transversale, nécessaire à US-06 à US-09 |
 
 ### 4.1 Résumé des user stories
 
@@ -75,7 +75,7 @@ Le PRD source v1.1 déclare les capacités ci-dessous implémentées. Cette ment
 4. **Prix historique :** le prix facturé est conservé au moment de la commande ; un changement ultérieur du prix catalogue ne modifie pas une commande passée.
 5. **Périmètre d'accès :** un gérant agit uniquement sur ses cafétérias assignées, y compris via l'API ou en modifiant directement une URL.
 6. **Montant :** le système calcule et affiche le montant de la commande ; le paiement en ligne ne fait pas partie du MVP.
-7. **Suivi de commande :** le statut est consultable par l'étudiant. Dans le périmètre déclaré, il est mis à jour au rechargement de la page ; les notifications push ou e-mail en temps réel sont exclues.
+7. **Suivi de commande :** le statut est consultable par l'étudiant. Dans le MVP, il est mis à jour au rechargement de la page ; les notifications push ou e-mail en temps réel sont exclues.
 
 ## 6. Indicateurs de succès
 
@@ -85,7 +85,7 @@ Le PRD source v1.1 déclare les capacités ci-dessous implémentées. Cette ment
 | Fiabiliser l'information | Écart entre statut affiché et réalité (horaires/disponibilité) | 0 écart attendu ; contrôler les règles de calcul et les mises à jour |
 | Répondre rapidement | Temps de réponse API | < 300 ms en lecture et < 800 ms à la création d'une commande sous charge nominale |
 | Protéger les données | Actions d'un gérant hors de sa portée | 0 accès non autorisé ; contrôle côté API |
-| Couvrir le besoin pédagogique | User stories réalisées de bout en bout | 11 stories déclarées implémentées dans le PRD source ; conserver les preuves de recette séparément |
+| Couvrir le besoin pédagogique | User stories réalisées de bout en bout | 11 stories, chacune avec une preuve de recette |
 
 ## 7. Exigences non fonctionnelles
 
@@ -93,7 +93,7 @@ Le PRD source v1.1 déclare les capacités ci-dessous implémentées. Cette ment
 - **Sécurité :** contrôle des rôles et du périmètre par cafétéria ; mots de passe hachés avec Argon2 (ou algorithme robuste décidé par l'équipe) ; JWT de courte durée ; HTTPS en production.
 - **Intégrité :** capacité de créneau correcte, prix facturé conservé, et données persistantes après redémarrage du service.
 - **Maintenabilité :** code et conventions compréhensibles par une équipe qui découvre le dépôt.
-- **Vérification :** le PRD source signale l'absence de tests automatisés comme un risque. La déclaration « implémentée » ne dispense pas de tests, de recette ni de preuves avant une mise en production réelle.
+- **Vérification :** chaque user story est livrée avec ses tests automatisés et une preuve de recette.
 
 ## 8. Hors périmètre du MVP
 
@@ -124,8 +124,8 @@ Le PRD source v1.1 déclare les capacités ci-dessous implémentées. Cette ment
 ## 11. Références
 
 - PRD source : version 1.1 du 10 août 2026, fourni par l'équipe.
-- Cahier des charges Développement : besoins détaillés, règles métier, données, API, sécurité et performance.
-- Cahier des charges Opérations : infrastructure, conteneurs, CI/CD, sécurité et exploitation.
+- Cahier des charges Développement (`exploration/cahier_des_charges_dev.md`) : besoins détaillés, règles métier, données, API, sécurité et performance.
+- Cahier des charges Opérations (`exploration/cahier_des_charges_operations.md`) : infrastructure, conteneurs, CI/CD, sécurité et exploitation.
 - Suivi des user stories : document de suivi de l'équipe, à conserver comme preuve d'avancement et de recette.
 
 Les documents sources restent les références pour leurs domaines respectifs. En cas de divergence entre une règle produit de ce PRD et un ancien exemple technique, faire évoluer la conception technique pour respecter la règle produit ou consigner une décision d'équipe explicite.

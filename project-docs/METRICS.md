@@ -1,9 +1,9 @@
 ---
 created: 2026-12-15
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T15:04:03Z
 sources:
-  - C:/Users/LENOVO/OneDrive/Desktop/devops_project/docs/cahier_des_charges_dev.md
-  - C:/Users/LENOVO/OneDrive/Desktop/devops_project/docs/cahier_des_charges_operations.md
+  - project-docs/exploration/cahier_des_charges_dev.md
+  - project-docs/exploration/cahier_des_charges_operations.md
 ---
 
 # Indicateurs DevOps — Cafétéria Fédérée

@@ -1,14 +1,14 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T15:04:03Z
 ---
 
-# PROJECT_WORKFLOW.md — [Nom du projet]
+# PROJECT_WORKFLOW.md — Plateforme de Cafétéria Fédérée
 
 **Répond à :** comment le travail circule-t-il réellement, et quel document dois-je toucher et quand ?
 **Dépend de :** tout ce qui précède — c'est le tissu conjonctif.
 
-> **Statut : structure de départ.**
+> **Statut : première version, à valider par l'équipe.** **Proposition** = suggestion absente des cahiers des charges, à confirmer.
 
 ---
 
@@ -30,6 +30,10 @@ updated: 2026-12-16T14:23:49Z
 | `project-docs/PROJECT_WORKFLOW.md` | Par convention | Quand une convention de processus change |
 | `CLAUDE.md` / `AGENTS.md` | Faits critiques pour une session | Quand change un fait que chaque session doit connaître |
 | `project-docs/execution/epic-NNN-*/epic-NNN-refinement.md` | Par Epic | Écrit à l'affinage, avant qu'aucune user story n'existe, mis à jour tant que l'Epic est ouvert. **Le seul endroit où une règle en cours de travail peut vivre** — vidé dans les documents ci-dessus à la clôture de l'Epic |
+| `project-docs/PIPELINE.md` | Par porte ou étape | Quand une étape, un seuil ou une règle de promotion change |
+| `project-docs/DEPLOYMENT_ARCHITECTURE.md` | Par choix d'infrastructure | Quand un serveur, un réseau, un domaine ou une procédure change |
+| `project-docs/METRICS.md` | Par mesure | Quand un indicateur est mesuré ou qu'une cible est décidée |
+| `project-docs/orchestration-log/` | Par session d'orchestration | À la fin d'une session en parcours complet |
 | `project-docs/exploration/` | Jamais mis à jour | Écrit une fois, gardé tel qu'il est arrivé, jamais rangé et jamais cité comme une décision |
 
 > **Questions à se poser :**
@@ -42,16 +46,33 @@ updated: 2026-12-16T14:23:49Z
 
 ## Suivi du travail (outil de suivi)
 
-*À généraliser selon l'outil réellement employé — GitHub Issues/Projects, ou quelque chose de plus simple.*
+Le cahier Opérations demande un seul dépôt et un seul backlog pour les deux équipes, sans nommer d'outil.
 
-> **Questions à se poser :**
-> 1. Quel outil suivra réellement le travail — un tableau, un tableur, de simples issues ?
-> 2. Par quels états le travail passe-t-il, et qui l'y fait passer ?
-> 3. Des champs personnalisés sont-ils réellement nécessaires, ou la ligne `Status` du format de user story suffit-elle déjà ?
+**Proposition :** suivre le travail dans des fichiers, et se servir de GitHub pour les PR, les revues et le pipeline.
 
-*(À écrire)*
+- Le statut de chaque user story est dans `project-docs/execution/EPIC_EXECUTION.md`.
+- Chaque user story a son fichier, sous `project-docs/execution/`.
+- Pas d'issues, de Milestones ni de tableau GitHub Projects : un seul endroit à tenir à jour.
 
-> **Cette section est celle que les compétences `epic` et `user-story` consultent.** Ces deux-là sont écrites GitHub d'abord ; `CLAUDE.md` porte la décision et dit comment appliquer celle des deux voies que vous retenez. Répondez ici, puis élaguez `CLAUDE.md` en conséquence.
+Si l'équipe confirme, supprimer l'option GitHub de `CLAUDE.md`. Sinon, y garder l'option GitHub et configurer les skills `epic` et `user-story`.
+
+**États :**
+
+| État | Signification | Qui fait avancer |
+|---|---|---|
+| 🔲 À faire | Écrite, pas commencée | L'équipe choisit la prochaine story |
+| 🟡 En cours | Une personne y travaille sur sa branche | La personne responsable |
+| ✅ Terminé | Fusionnée et définition du « terminé » respectée | La personne qui a relu et fusionné |
+
+Une story en revue ou bloquée reste « En cours », avec la raison ou le lien de la PR à côté.
+
+**Parcours d'un changement :**
+
+1. Créer `feature/US-NNN-<slug>` depuis `develop`.
+2. Développer avec les tests, puis ouvrir une PR vers `develop`.
+3. Attendre une CI verte et l'approbation d'une autre personne de l'équipe.
+4. Fusionner : le déploiement sur TEST est automatique (à partir d'epic-002).
+5. Passer en production après une approbation humaine (epic-007).
 
 ---
 
@@ -63,9 +84,16 @@ Voir `project-docs/templates/user-story.md` — copie du même format, ne le dup
 
 ## Définition du « terminé » (au niveau du projet)
 
-> 1. Quel est le seuil universel que chaque user story doit franchir avant d'être terminée, indépendamment de sa propre définition du « terminé » ?
+**Proposition :** une user story est terminée quand :
 
-*(À écrire)*
+- [ ] ses critères d'acceptation sont vérifiés, avec une preuve (test, capture ou commande et sa sortie) ;
+- [ ] ses règles métier ont des tests automatisés, y compris les refus d'accès ;
+- [ ] la CI est verte, sans porte désactivée ;
+- [ ] une autre personne a relu et approuvé la PR ;
+- [ ] aucun secret n'est présent dans le code ou les logs ;
+- [ ] toute migration a été appliquée sur PostgreSQL et son effet sur un retour arrière est noté ;
+- [ ] les documents concernés et `EPIC_EXECUTION.md` sont à jour ;
+- [ ] elle fonctionne sur TEST (à partir d'epic-002).
 
 ---
 
@@ -77,13 +105,9 @@ Chaque terme employé dans les spécifications, dans ce document et dans les con
 
 ---
 
-## Étapes d'amorçage de l'outil de suivi
+## Étapes d'amorçage
 
-*À généraliser une fois l'outil ci-dessus choisi.*
-
-> **Question :** quelles sont les étapes de réglage, à faire une seule fois et dans l'ordre, dont a besoin quelqu'un qui démarre de zéro avant que la première user story puisse être créée ?
-
-**Une étape est fixe, quel que soit l'outil de suivi retenu :**
+**Par chaque personne, une fois par clone :**
 
 ```bash
 git config core.hooksPath .githooks
@@ -91,8 +115,15 @@ git config core.hooksPath .githooks
 
 Une commande, une fois par clone. Elle active `.githooks/pre-commit`, qui estampille `updated:` en UTC sur chaque fichier markdown indexé. Sautez-la et les dates cessent de bouger en silence, ce qui est pire que de ne pas en avoir — une date présente et fausse se lit comme vraie.
 
-*(Le reste à écrire une fois l'outil de suivi choisi)*
+**Par l'équipe, une seule fois :**
+
+1. Créer la branche `develop` depuis `main`.
+2. Protéger `main` et `develop` : PR obligatoire, une approbation, pas de force push.
+3. Inviter tous les membres de l'équipe.
+4. Répartir les quatre casquettes de `ORCHESTRATION.md` §2 bis.
+5. Confirmer l'outil de suivi et ajuster `CLAUDE.md`.
+6. Ajouter la CI aux contrôles obligatoires, une fois le premier workflow en place.
 
 ---
 
-*PROJECT_WORKFLOW.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*PROJECT_WORKFLOW.md — Plateforme de Cafétéria Fédérée.*

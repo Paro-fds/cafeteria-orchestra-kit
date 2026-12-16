@@ -1,87 +1,101 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T15:04:03Z
 ---
 
-# GLOSSARY.md — [Nom du projet]
+# GLOSSARY.md — Plateforme de Cafétéria Fédérée
 
-**Répond à :** que veut dire ce terme ? — à consulter dès qu'un mot est ambigu, une fois rempli.
-**Dépend de :** rien pour la section « Workstream, Epic et Milestone » (générique, déjà présente) ; de `PRD.md`, et surtout de `PLAN.md`, pour tout le reste.
+**Répond à :** que veut dire ce terme ? — à consulter dès qu'un mot est ambigu.
+**Dépend de :** `PRD.md`, `SOLUTION_DESIGN.md` et `PLAN.md`.
 
-> **Statut : structure de départ — le dernier document à finaliser, pas le premier.** Contre-intuitivement, ce n'est pas par là qu'on commence : sans savoir encore quel produit c'est, vous ne savez pas quel vocabulaire mérite une entrée. Le véritable ordre : `PRD.md` → `NFR.md` → `SOLUTION_DESIGN.md` → `PLAN.md` → **ici, en dernier**. Ce fichier peut commencer à se remplir dès qu'un premier brouillon de PRD existe (les premiers termes émergent), mais il ne se **finalise** qu'une fois `PLAN.md` terminé — c'est là qu'il y a assez de matière pour savoir vraiment quel produit c'est. Chaque section porte les questions de réflexion à se poser avant d'écrire — ne demandez pas à l'agent d'inventer les réponses.
+> **Statut : première version, à valider par l'équipe.** Les termes DevOps généraux (CI, image, pipeline…) sont définis dans le cahier Opérations §11 et ne sont pas recopiés ici.
 
 ---
 
 ## Acteurs et rôles
 
-*Qui ou quoi interagit avec ce système, en une qualité distincte.*
+| Terme | Définition | Identifiant |
+|---|---|---|
+| **Étudiant** | Consulte les menus, commande et suit ses commandes | `etudiant` |
+| **Gérant** | Administre uniquement les cafétérias qui lui sont affectées. Les cahiers disent « administrateur de cafétéria » : c'est la même personne | `admin_cafeteria` |
+| **Direction** | Supervise toutes les cafétérias et affecte les gérants | `admin_direction` |
+| **Utilisateur** | Toute personne ayant un compte, quel que soit son rôle. Ne pas l'employer pour dire « étudiant » | table `utilisateur` |
+| **Équipe Développement / Opérations** | Les deux volets du projet, portés par la même équipe et le même dépôt | — |
+| **Agent** | Assistant IA spécialisé (`dev`, `pipeline`, `infra`, `secu`, `reviewer`), jamais une personne de la cafétéria | `.claude/agents/` |
+| **Orchestrateur** | Session principale de l'assistant, qui délègue aux agents. Sans rapport avec Kubernetes | skill `orchestrer` |
 
-> **Questions à se poser :**
-> 1. Qui ou quoi touche ce système, et chacun a-t-il besoin de capacités, d'accès ou de niveaux de confiance différents ?
-> 2. Y a-t-il un mot (comme « utilisateur » ou « agent ») qui pourrait désigner deux choses différentes selon le contexte, ici ? Faut-il le scinder en deux termes ?
-> 3. Y a-t-il des modes ou des intentions distincts dans lesquels un même acteur peut se trouver, et qui méritent d'être nommés séparément ?
-
-*(À écrire)*
+« Administrateur » seul est ambigu : préciser **gérant** ou **direction**.
 
 ---
 
 ## Composants du système
 
-*Les pièces qui s'exécutent ou se déploient indépendamment.*
-
-> **Questions à se poser :**
-> 1. Quelles sont les pièces exécutables ou déployables indépendamment de ce système ?
-> 2. Deux composants portent-ils des noms assez proches pour être confondus ? Qu'est-ce qui distingue chacun en une phrase ?
-> 3. Y a-t-il un découpage naturel qui mérite d'être nommé comme catégorie (public contre privé, permanent contre à la demande) ?
-
-*(À écrire — probablement court ici s'il s'agit d'un projet à un seul backend et un seul frontend)*
+| Terme | Définition |
+|---|---|
+| **Frontend** | Application React exécutée dans le navigateur |
+| **Backend** (ou API) | Application FastAPI qui porte les règles métier et les autorisations |
+| **Reverse proxy** | Nginx, seul composant exposé à Internet |
+| **Supervision** | Prometheus, Grafana, Loki et Alertmanager |
+| **TEST** | Environnement mis à jour automatiquement depuis `develop`. « Staging » désigne le même |
+| **PRODUCTION** | Environnement des vrais utilisateurs, mis à jour après approbation humaine |
 
 ---
 
 ## Magasins de données
 
-*Où l'information persiste réellement.*
-
-> **Questions à se poser :**
-> 1. Où l'information persiste-t-elle réellement, et combien de magasins distincts y a-t-il ?
-> 2. Un magasin détient-il plus d'une sorte de donnée qui mériterait d'être nommée séparément ?
-> 3. Quel magasin, s'il était perdu, causerait le plus de dommages ?
-
-*(À écrire)*
+| Magasin | Contenu | En cas de perte |
+|---|---|---|
+| **PostgreSQL** (un par environnement) | Comptes, menus, horaires, créneaux, commandes | **Le plus grave** : restaurer la dernière sauvegarde |
+| **Sauvegardes** | Copies quotidiennes de PostgreSQL | Plus aucun recours si la base tombe ensuite |
+| **Registre d'images** | Versions déployables | Reconstruire depuis Git |
+| **Stockage du navigateur** | Jetons de session | Se reconnecter |
+| **Prometheus et Loki** | Métriques et logs | Historique perdu, service intact |
 
 ---
 
 ## Vocabulaire du domaine
 
-*Les termes de processus ou de contenu qu'une personne extérieure pourrait mal lire.*
+| Terme | Définition |
+|---|---|
+| **Entité** | Faculté, école ou institut de l'UEH. Une entité peut avoir plusieurs cafétérias. À ne pas confondre avec une entité du modèle de données |
+| **Cafétéria** | Service de restauration rattaché à une entité |
+| **Fédéré** | Chaque cafétéria se gère seule, l'université dispose d'une vue commune |
+| **Vue consolidée** | Statistiques de toutes les cafétérias, réservées à la direction |
+| **Affectation** | Lien entre un gérant et une cafétéria, décidé par la direction |
+| **Portée** | Ensemble des cafétérias sur lesquelles un compte peut agir |
+| **Horaire d'ouverture** | Plage d'ouverture d'une cafétéria pour un jour de la semaine |
+| **Statut d'une cafétéria** | `ouverte` ou `fermee`, calculé à partir des horaires |
+| **Créneau** (de retrait) | Date et heure de retrait, avec une capacité limitée. Différent de l'horaire d'ouverture, même si le cahier Dev emploie « créneau » pour les deux |
+| **Capacité** | Nombre maximal de commandes par créneau, et non de plats |
+| **Réservation** | Place prise dans un créneau par une commande. Il n'existe pas de réservation sans commande |
+| **Retrait** | Remise de la commande, `sur_place` ou `a_emporter` |
+| **Disponible** | Produit que l'on peut commander maintenant. Ce n'est pas une quantité en stock |
+| **Prix facturé** | Prix copié au moment de la commande, qui ne change plus |
+| **Commande annulée** | Libère sa place dans le créneau et ne compte pas dans les ventes |
 
-> **Questions à se poser :**
-> 1. Quels noms récurrents ou noms de processus une personne extérieure interpréterait-elle de travers sans définition ?
-> 2. Quels termes reviennent sans arrêt dans les conversations sur ce projet sans être évidents à partir du mot seul ?
-> 3. Y a-t-il un terme emprunté à un champ plus large qui signifie ici quelque chose de plus étroit ?
+**Statuts d'une commande :** `en_attente` (reçue) → `confirmee` (acceptée, en préparation) → `prete` (à retirer) → `recuperee` (remise). `annulee` est possible avant `prete`.
 
-*(À écrire)*
+**Promotion :** mise en production de l'image déjà validée sur TEST, sans la reconstruire.
 
 ---
 
 ## Workstream, Epic et Milestone
 
-*Générique — à réutiliser tel quel.*
-
 - **Workstream** = *quel domaine fonctionnel*. Ne se termine jamais. Peut être revisité par un Epic ultérieur. Identifiant : `WS-NN` (deux chiffres).
 - **Epic** = *quand, et quelle quantité à la fois*. Étape de construction séquentielle et bornée dans le temps. Identifiant : `epic-NNN-name` (dossier à trois chiffres).
 - **Milestone** = *ce qui est livré*. La représentation GitHub d'un Epic — et non un quatrième concept distinct.
 
-> **Question à se poser :** ce projet a-t-il véritablement besoin des trois axes, ou est-il assez petit pour que deux d'entre eux se confondent en un seul ? Quels sont les Workstreams réels de ce projet, indépendamment de l'ordre dans lequel ils seront construits ?
+Les Workstreams de ce projet (WS-01 à WS-08) sont définis dans `SOLUTION_DESIGN.md` §2, et les Epics dans `PLAN.md`.
+
+**User story :** besoin utilisateur vérifiable. US-01 à US-11 des cahiers et du PRD deviennent US-001 à US-011 dans les fichiers de suivi ; les nouvelles commencent à US-012.
 
 ---
 
 ## Documents du projet
 
-*Générique — simple renvoi.*
-
-Le document canonique listant tous les autres documents du projet : voir `PRD.md` § Documents liés.
+- Sources du projet : `PRD.md` §11.
+- Rôle et moment de mise à jour de chaque document : `PROJECT_WORKFLOW.md`.
 
 ---
 
-*GLOSSARY.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*GLOSSARY.md — Plateforme de Cafétéria Fédérée.*

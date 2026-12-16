@@ -1,140 +1,266 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T15:04:03Z
 ---
 
-# SOLUTION_DESIGN.md — [Nom du projet]
+# SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée
 
 **Répond à :** comment est-ce construit ? En quels Workstreams cela se décompose-t-il ?
 **Dépend de :** `PRD.md` + `NFR.md`.
 
-> **Statut : structure de départ.** Les sections marquées **Conditionnelle** sont des suppositions quant à leur pertinence — confirmez-les explicitement.
-
-*(À remplir avant de rédiger : la pile technique est-elle déjà décidée ? Un seul service ou plusieurs ? Une contrainte dure est-elle déjà fixée ?)*
+> **Statut : première version, à valider par l'équipe.** Rédigée à partir du cahier Développement (« Dev §x ») et du cahier Opérations (« Ops §x »). Le développement n'a pas commencé : tout ce qui suit décrit la cible.
+> **Proposition** = suggestion absente des sources, à confirmer. **À décider** = aucune source ne tranche.
 
 ---
 
 ## 1. Objet et périmètre
 
-> 1. De quoi ce document est-il responsable de décider, qu'aucun autre document ne décide ?
-> 2. Qu'est-ce qui est explicitement en dehors de l'autorité de ce document (par exemple, les décisions produit appartiennent au PRD) ?
+Ce document décide de l'architecture logicielle, du modèle de données, des contrats entre composants et du découpage en Workstreams.
 
-*(À écrire)*
+Il ne décide pas :
+
+- du produit et de son périmètre : `PRD.md` ;
+- des niveaux de qualité : `NFR.md` ;
+- de l'ordre de réalisation : `PLAN.md` ;
+- du détail du pipeline et des serveurs : `PIPELINE.md` et `DEPLOYMENT_ARCHITECTURE.md`.
 
 ## 2. Workstreams — définition canonique de `WS-NN`
 
-> **Rappel de vocabulaire (générique, indépendant du produit — voir aussi `GLOSSARY.md` § Workstream, Epic et Milestone) :**
-> - **Workstream** = *quel domaine fonctionnel*. Ne se termine jamais, peut être revisité par un Epic ultérieur. Identifiant : `WS-NN` (deux chiffres).
-> - **Epic** = *quand, et quelle quantité à la fois*. Étape de construction séquentielle et bornée dans le temps. Identifiant : `epic-NNN-name`.
-> - **Milestone** = *ce qui est livré*. La représentation native GitHub d'un Epic, et non un concept distinct.
->
-> Les Workstreams se définissent ici ; les Epics (qui regroupent des Workstreams dans le temps) se définissent ensuite, dans `PLAN.md`.
+Les termes Workstream, Epic et Milestone sont définis dans `GLOSSARY.md`. WS-01 à WS-05 reprennent les modules du cahier Dev §5.2 ; WS-06 à WS-08 regroupent les responsabilités du cahier Ops §1.1.
 
-> 1. Quels sont les domaines fonctionnels indépendants de ce système, indépendamment de l'ordre de construction ?
-> 2. Deux Workstreams pourraient-ils être travaillés par des personnes différentes en même temps sans se gêner ?
-> 3. Y a-t-il un Workstream caché à l'intérieur d'un autre qui mériterait son propre identifiant ?
+| ID | Workstream | Responsabilité | User stories |
+|---|---|---|---|
+| **WS-01** | Auth & Utilisateurs | Inscription, connexion, rôles, jetons JWT | US-11 |
+| **WS-02** | Cafétérias & Entités | Cafétérias, horaires, statut ouvert/fermé, affectation des gérants | US-01, US-07 |
+| **WS-03** | Menus & Produits | Produits, catégories, disponibilité | US-02, US-06 |
+| **WS-04** | Commandes & Créneaux | Panier, commande, capacité des créneaux, cycle de statut | US-03, US-04, US-05, US-08 |
+| **WS-05** | Statistiques | Ventes par cafétéria et vue consolidée | US-09, US-10 |
+| **WS-06** | Qualité & Intégration continue | Tests, scans de sécurité, portes de fusion | — |
+| **WS-07** | Environnements & Déploiement | Serveurs, conteneurs, Nginx, HTTPS, TEST et PRODUCTION | — |
+| **WS-08** | Exploitation | Supervision, alertes, sauvegardes, restauration | — |
 
-*(À écrire)*
+**Travail en parallèle :** les modules applicatifs partagent la base et les types du frontend. Figer le schéma et l'API avant de les répartir. WS-06 à WS-08 peuvent être confiés à d'autres personnes que WS-01 à WS-05.
 
 ## 3. Vue d'ensemble du système
 
-> 1. En quelques phrases, comment les pièces principales s'articulent-elles de bout en bout ?
-> 2. Quel est le diagramme ou le flux unique qui expliquerait cela le plus vite à un nouvel ingénieur ?
+```text
+Navigateur (étudiant, gérant, direction)
+        │ HTTPS
+        ▼
+Nginx ── /        ──► Frontend React (fichiers statiques)
+      └─ /api/v1/ ──► Backend FastAPI ──► PostgreSQL
+                      api → bll → dal
+```
 
-*(À écrire)*
+1. Le navigateur charge l'application React.
+2. Celle-ci appelle l'API en JSON, avec un jeton JWT pour les actions protégées.
+3. Le backend vérifie le rôle et la cafétéria concernée, applique les règles métier, puis lit ou écrit dans PostgreSQL.
+
+**Flux central — passer une commande :** le backend verrouille le créneau, vérifie sa capacité, puis chaque produit. Il copie les prix et enregistre la commande avec ses lignes en une seule transaction. Si le créneau est complet ou un produit indisponible, il répond `409`.
 
 ## 4. Carte des composants
 
-> 1. Quels sont les composants réellement exécutables ou déployables, et qu'est-ce que chacun possède ?
-> 2. Quels ports, quelles URL, quels points d'entrée chacun expose-t-il ?
-> 3. Y a-t-il ici un composant qui est en réalité deux composants déguisés en un seul ?
+| Composant | Possède | Exposition |
+|---|---|---|
+| **Nginx** | TLS, redirection HTTP vers HTTPS, routage | 80 et 443, seul service public |
+| **Frontend** | Interface et panier | Interne, port 80 |
+| **Backend** | Règles métier, autorisations, API `/api/v1`, `/health` | Interne, port 8000 |
+| **PostgreSQL** | Toutes les données persistantes | Interne, port 5432 |
+| **Supervision** | Métriques, logs, alertes | À décider ; ne pas l'exposer sans authentification |
 
-*(À écrire)*
+Cette carte existe en deux exemplaires séparés, TEST et PRODUCTION, observés par une supervision commune (Ops §3.1).
 
-**Avant de répondre à cette section, lisez `project-docs/_ARCHITECTURE_EXPLAINED.md`.** Il propose une structure interne établie pour les deux moitiés d'un projet — un backend en couches (entities / dal / bll / api, avec des DTO et le versionnage à la frontière) et un frontend en Feature-Sliced Design — accompagnée des conventions de nommage et d'une pile technique recommandée, chacune avec son raisonnement et son coût énoncés.
+**Organisation du backend — décision proposée : les quatre couches du kit**, dans un seul service `backend/`.
 
-**Traitez-le comme une proposition à accepter ou à remplacer délibérément, non comme un défaut à appliquer en silence.** Un service utilitaire à un seul point d'entrée n'a pas besoin de quatre couches, et le forcer à les adopter est une erreur à part entière. Quoi que vous décidiez, **consignez la décision ici** — c'est à cela que sert cette section, et « nous avons pris celle du kit » est une réponse parfaitement valable du moment qu'elle est écrite.
+| Couche | Rôle |
+|---|---|
+| `entities/` | Objets du métier, sans framework |
+| `dal/` | Seul accès à la base, avec SQLAlchemy |
+| `bll/` | Règles métier et autorisations sur les données |
+| `api/v1/` | Routes et DTO, sans règle métier |
 
-`project-docs/learnings/03-backend-layered-architecture-template.md` porte le raisonnement long de ce motif backend, y compris le compromis à faire quand deux services ont besoin de la même table.
+Chaque module du cahier Dev §5.2 a ses fichiers dans chaque couche, par exemple `bll/bll_commande.py`. Le cahier demande des modules séparés sans imposer de couches : les deux sont compatibles.
+
+**Organisation du frontend — décision proposée : Feature-Sliced Design**, dans `frontend/`, en commençant avec `app/`, `pages/`, `entities/` et `shared/`.
+
+**Pourquoi suivre le kit :** le projet part de zéro, les skills `scaffold-backend-service` et `scaffold-frontend-app` créent ces structures, et un test vérifie le sens des imports. **Le coût :** plus de fichiers par fonctionnalité et un temps d'apprentissage pour l'équipe. Le raisonnement complet est dans `_ARCHITECTURE_EXPLAINED.md`.
 
 ## 5. Pile technique
 
-> 1. Quelle est la pile pour chaque partie majeure du système, et pourquoi ce choix précisément ?
-> 2. Y a-t-il une pièce de la pile qui est un espace réservé ou une supposition plutôt qu'une vraie décision à ce stade ?
+| Partie | Choix | Source |
+|---|---|---|
+| Backend | Python 3.12, FastAPI, Pydantic | Dev §5.1, Ops §4.1 |
+| Accès aux données | SQLAlchemy 2, Alembic | Dev §5.1 |
+| Base de données | PostgreSQL 16, y compris en développement et en CI | Dev §5.1, Ops §4.3 |
+| Frontend | React, TypeScript, Vite | Dev §5.1 |
+| Style, routage, état | Tailwind CSS, React Router, TanStack Query, Zustand | **Proposition** (kit) |
+| Authentification | JWT, argon2 | Dev §7.1 |
+| Tests | pytest ; Vitest et Testing Library | **Proposition** pour le frontend (kit) ; Ops §6.2 pour pytest |
+| Conteneurs | Docker, Docker Compose | Ops §4 |
+| Reverse proxy | Nginx, Let's Encrypt | Ops §5 |
+| CI/CD | GitHub Actions, Gitleaks, pip-audit, npm audit, Trivy | Ops §6, §8.2 |
+| Supervision | Prometheus, Grafana, Loki, Alertmanager | Ops §7 |
+| Registre d'images | `ghcr.io`, lié au dépôt GitHub | **Proposition** |
 
-*(À écrire)*
+**Écart avec le kit :** il démarre avec SQLite. Ici, PostgreSQL est utilisé dès le premier jour, car les réservations simultanées ne peuvent pas être testées correctement sur SQLite.
 
 ## 6. Couche de données
 
-> 1. Où vit réellement chaque sorte de donnée, et sous quelle forme ?
-> 2. Quel magasin est la source de vérité si deux magasins pouvaient se contredire ?
-> 3. Quel est le schéma ou le contrat, assez précisément pour que deux implémentations ne dérivent pas ?
+**PostgreSQL est la seule source de vérité.** Le navigateur ne garde que le panier et les jetons de session.
 
-*(À écrire)*
+Le schéma de départ est dans le cahier Dev §4.5. Il ne suffit pas à couvrir toutes les user stories ; les ajouts ci-dessous sont proposés. Une fois créées, les migrations Alembic feront foi.
 
-## 7. Flux d'authentification et d'autorisation *(Conditionnelle — à sauter s'il n'y a aucun contrôle d'accès)*
+| Table | Rôle | Origine |
+|---|---|---|
+| `entite` | Faculté, école ou institut | Dev §4.2 |
+| `cafeteria` | Service de restauration d'une entité | Dev §4.2 |
+| `horaire_ouverture` | Une plage d'ouverture par jour | Dev §4.2 |
+| `categorie_produit`, `produit` | Menu d'une cafétéria | Dev §4.2 |
+| `utilisateur` | Compte et rôle | Dev §4.2 |
+| `commande`, `ligne_commande` | Commande et produits commandés | Dev §4.2 |
+| `creneau_retrait` | Cafétéria, date, heure et capacité | **Proposition** : requis par US-05 |
+| `gestionnaire_cafeteria` | Quel gérant administre quelle cafétéria | **Proposition** : requis par PRD §9 |
 
-> 1. Étape par étape, comment passe-t-on d'anonyme à authentifié, puis à autorisé pour une action précise ?
-> 2. Qu'est-ce qui est émis (un jeton, une session, une clé), et que prouve-t-il réellement ?
+**Autres changements proposés par rapport au cahier :**
 
-*(À confirmer : applicable ou à sauter)*
+| Changement | Raison |
+|---|---|
+| Retirer `cafeteria.statut` | Le PRD §5 demande un statut calculé ; une copie stockée deviendrait fausse |
+| Relier `commande` à `creneau_retrait` | Permet de compter les places prises |
+| Ajouter `produit.actif` | Distingue un produit retiré du menu d'un produit épuisé aujourd'hui |
+| `TIMESTAMPTZ` au lieu de `TIMESTAMP` | Évite les décalages horaires |
 
-## 8. Architecture temps réel ou interactive *(Conditionnelle — à sauter si rien n'est en direct ni en flux)*
+**Règles à respecter :**
 
-> 1. Qu'est-ce qui doit se passer en temps réel, par rapport à ce qui peut rester en requête/réponse ?
-> 2. Quel est le repli si le canal temps réel tombe au milieu d'une interaction ?
+- **Prix :** `prix_unitaire_facture` est copié à la commande et n'est jamais recalculé (Dev §4.4).
+- **Statut d'ouverture :** calculé à partir des horaires (PRD §5). Il n'est pas stocké.
+- **Capacité :** places restantes = capacité du créneau − commandes non annulées. Le contrôle et l'insertion se font dans la même transaction, avec un verrou sur le créneau (risque R2 de `NFR.md`).
+- **Suppression d'un produit :** logique, jamais physique, pour garder l'historique (Dev §5.3).
+- **Heures :** **Proposition :** stocker les instants en UTC, et interpréter horaires et créneaux dans le fuseau `America/Port-au-Prince`.
 
-*(À confirmer : applicable ou à sauter)*
+**Cycle d'une commande :**
 
-## 9-10. Boucle de mise à jour ou de retour automatisée *(Conditionnelle — à sauter si le contenu et le comportement ne changent que par édition manuelle)*
+```text
+en_attente ──► confirmee ──► prete ──► recuperee
+     │             │
+     └──► annulee ◄┘
+```
 
-> 1. Quelque chose dans ce système se met-il à jour tout seul en fonction de l'usage ou de nouvelles données ? Qu'est-ce qui le déclenche ?
-> 2. Qui relit un changement automatisé avant sa mise en service, si quelqu'un le fait ?
-> 3. Quelle est la pire chose qu'une boucle de mise à jour automatisée pourrait faire si on la laissait sans contrôle ?
+Toute autre transition est refusée avec un `409`. Le cahier Dev parle aussi d'une commande « en cours de préparation » (US-04), absente de sa liste de statuts. **Proposition :** `confirmee` en tient lieu.
 
-*(À confirmer : applicable ou à sauter)*
+**Conventions d'API (Dev §5.3) :** préfixe `/api/v1`, `PATCH` pour les modifications partielles, `401` et `403` pour les accès, `409` pour un conflit métier.
+
+## 7. Flux d'authentification et d'autorisation
+
+**Applicable.**
+
+1. Une personne s'inscrit avec son e-mail et son mot de passe. Son compte est toujours un compte étudiant.
+2. À la connexion, le backend compare le mot de passe au hachage argon2.
+3. Il émet un jeton d'accès court et un refresh token, qui prouvent l'identité. **Proposition :** 15 minutes et 7 jours.
+4. À chaque requête protégée, il relit le compte et son rôle en base.
+5. Pour un gérant, il vérifie aussi son affectation dans `gestionnaire_cafeteria`.
+
+| Action | Étudiant | Gérant | Direction |
+|---|---|---|---|
+| Consulter cafétérias et menus | Oui | Oui | Oui |
+| Voir ses propres commandes | Oui | Oui | Oui |
+| Gérer menu, horaires et commandes reçues | Non | Ses cafétérias | Toutes |
+| Voir les statistiques d'une cafétéria | Non | Ses cafétérias | Toutes |
+| Voir la synthèse et affecter les gérants | Non | Non | Oui |
+
+**À décider :** la consultation sans connexion (§15, Q7), la création des comptes gérant et direction (Q3), et l'endroit où le navigateur garde les jetons. **Proposition :** refresh token dans un cookie `HttpOnly`, inaccessible au JavaScript.
+
+## 8. Architecture temps réel ou interactive
+
+**À sauter pour la V1.** Le PRD §8 exclut les notifications en temps réel ; l'étudiant recharge la page pour voir le statut. Le cahier Dev demandait une notification (US-04, US-08) : voir §15, Q1.
+
+## 9-10. Boucle de mise à jour ou de retour automatisée
+
+**À sauter.** Rien ne se modifie tout seul à partir de l'usage. Le statut ouvert/fermé est calculé, sans apprentissage ni mise à jour automatique.
 
 ## 11. Vue d'ensemble du déploiement
 
-> 1. Où ceci tourne-t-il réellement aujourd'hui, et où tournera-t-il au lancement ?
-> 2. Quel est le chemin entre un changement local et sa mise en service ?
-> 3. Y a-t-il une étape de CI/CD, et qu'est-ce qu'elle conditionne réellement ?
+**Aujourd'hui :** rien n'est déployé. epic-001 crée l'environnement local avec Docker Compose, epic-002 l'environnement TEST. La configuration Compose de développement reste séparée de celle des serveurs.
 
-*(À écrire)*
+**Cible :**
+
+```text
+feature/* ──PR + CI──► develop ──► TEST (automatique)
+                                     │ approbation humaine
+                                     ▼
+                                PRODUCTION (même image)
+```
+
+Le détail est dans `PIPELINE.md` et `DEPLOYMENT_ARCHITECTURE.md`.
+
+**Exemples du cahier Ops à corriger avant de les reprendre :**
+
+| Exemple | Problème | Correction |
+|---|---|---|
+| Nginx §5.1 : `location /api/` avec `proxy_pass http://backend:8000/;` | Le `/` final retire `/api/` : `/api/v1/…` arrive en `/v1/…`, donc `404` | `proxy_pass http://backend:8000;` |
+| Nginx §5.1 : pas de route `/health` | Le contrôle de déploiement §6.3 interroge le frontend, pas l'API | Ajouter `location = /health` vers le backend |
+| Frontend §4.2 : Nginx par défaut | Recharger une page interne de l'application renvoie `404` | `try_files $uri /index.html;` |
+| Compose §4.3 : `${TAG:-latest}` | Contredit l'interdiction de `latest` (§4) | `${TAG:?TAG requis}` |
+| CD §6.3 : `TAG=… docker compose pull && docker compose up -d` | `TAG` ne s'applique qu'à `pull` ; `up` lancerait `latest` | `export TAG=…` avant les deux commandes |
+| Backend §4.1 : `HEALTHCHECK` avec `curl` | `curl` est absent de `python:3.12-slim` ; conteneur toujours « unhealthy » | Utiliser Python, ou installer `curl` |
+| Compose §4.3 : Nginx et la base sur `backend-net` | Nginx peut joindre PostgreSQL, ce que §4.4 interdit | Réseau dédié au backend et à la base |
+| Stack §4.5 : `docker compose down -v` « données conservées » | `-v` supprime le volume, donc les données | `docker compose down` |
+| Sauvegarde §9.1 : conteneur `cafeteria-db` | Compose ne donne pas ce nom par défaut | `docker compose exec -T db …` |
 
 ## 12. Hypothèses
 
-> 1. Qu'est-ce que cette conception suppose vrai sans que cela ait été réellement vérifié ?
-> 2. Quelle hypothèse, si elle était fausse, imposerait une refonte plutôt qu'un correctif ?
+| Hypothèse | Si elle est fausse |
+|---|---|
+| Un seul serveur suffit par environnement | Correctif : répartir les services |
+| Un seul processus backend tient la charge de midi | Correctif : ajouter des processus |
+| Chaque cafétéria a une seule plage d'ouverture par jour, sans passer minuit | Migration de `horaire_ouverture` |
+| Toute la direction voit toutes les cafétérias | Refonte des autorisations |
+| Une seule monnaie, la gourde (HTG), jamais précisée dans les cahiers | Migration des montants |
+| Les comptes sont propres à la plateforme, sans annuaire UEH | **Refonte** de l'authentification |
 
-*(À écrire)*
+Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'UEH.
 
 ## 13. Hors périmètre
 
-> 1. Qu'est-ce qui est architecturalement exclu de cette version, et pourquoi ?
-> 2. Y a-t-il ici une exclusion qu'un Workstream ultérieur devra revisiter ?
+- Microservices et Kubernetes : complexité injustifiée à cette échelle (Ops §2.2).
+- Haute disponibilité et plusieurs serveurs par environnement.
+- Paiement en ligne, notifications en temps réel, application mobile native (PRD §8).
+- Historique des modifications de produits et d'horaires.
 
-*(À écrire)*
+**À réexaminer :** les notifications (WS-04), si recharger la page gêne réellement les étudiants.
 
 ## 14. Registres de décision d'architecture (ADR)
 
-*Générique — réutilisez le tableau tel quel. Les entrées ne sont jamais supprimées, seulement marquées `Dépréciée` avec une date et une raison.*
+*Les entrées ne sont jamais supprimées, seulement marquées `Dépréciée` avec une date et une raison.*
 
 | # | Décision | Alternative rejetée | Raison | Statut |
 |---|---|---|---|---|
-| | | | | |
-
-> **Questions à se poser, pour chaque nouvelle entrée :**
-> 1. Qu'a-t-on décidé qui aurait plausiblement pu aller dans l'autre sens ?
-> 2. Pourquoi l'autre option a-t-elle été rejetée, assez précisément pour que personne ne la repropose sans le savoir ?
+| 1 | Monolithe modulaire | Microservices | Un seul artefact à déployer et superviser, équipe réduite | Issue des cahiers |
+| 2 | FastAPI, React et PostgreSQL | — | Recommandés par le cahier Dev §5.1 | Issue des cahiers |
+| 3 | Docker Compose | Service systemd sur Ubuntu (exemple du kit), Kubernetes | Cible du cahier Ops, adaptée au matériel | Issue des cahiers |
+| 4 | Table `creneau_retrait` avec capacité | Heure de retrait libre (cahier Dev §4) | US-05 exige une capacité partagée et limitée | **Proposée** |
+| 5 | Table `gestionnaire_cafeteria` (N:N) | Déduire la cafétéria de l'entité du compte | Une entité peut avoir plusieurs cafétérias ; permet plusieurs gérants | **Proposée** |
+| 6 | Prix copié dans la ligne de commande | Relire le prix du produit | L'historique doit rester exact | Issue des cahiers |
+| 7 | Statut ouvert/fermé calculé | Statut stocké (cahier Dev §4.2) | Une seule source de vérité : les horaires | Issue du PRD §5 |
+| 8 | Les quatre couches du kit | Deux couches, routes et services | Structure vérifiable par un test et déjà outillée | **Proposée** |
+| 9 | Adresse d'API relative dans le frontend | Adresse par environnement | Permet la même image sur TEST et en PRODUCTION | **Proposée** |
+| 10 | Images identifiées par SHA | Tag `latest` | Savoir ce qui tourne et pouvoir revenir en arrière | Issue des cahiers |
+| 11 | PostgreSQL dès le développement | SQLite au départ (kit) | Tester les verrous et les types réels | **Proposée** |
 
 ## 15. Questions ouvertes
 
-> 1. Qu'est-ce qui est véritablement non résolu à l'instant, sans bloquer le démarrage, mais sans être oublié non plus ?
-> 2. Qui ou quoi résoudrait chaque question ouverte, et quand ?
+| # | Question | Pourquoi | Avant |
+|---|---|---|---|
+| Q1 | Suit-on le PRD (ni notifications, ni statistiques par période) ou le cahier Dev (US-04, US-08, US-09) ? | Les deux documents se contredisent | epic-004 |
+| Q2 | Qui crée les créneaux, à quel rythme et avec quelle capacité ? | Sans créneau, aucune commande n'est possible ; aucune user story ne le prévoit | epic-004 |
+| Q3 | Comment créer les comptes gérant et direction, dont le tout premier ? | L'inscription ne crée que des étudiants | epic-003 |
+| Q4 | Production déclenchée par une fusion sur `main` (Ops §2.4) ou par un tag `vX.Y.Z` (`ORCHESTRATION.md`) ? | Deux règles incompatibles dans les documents | epic-007 |
+| Q5 | Quels serveurs, quel domaine, quel accès réseau ? | Ops §3.3 laisse ces choix à l'équipe ; délais extérieurs | epic-002 |
+| Q6 | Un étudiant peut-il annuler sa commande ? Que devient une commande jamais retirée ? | Aucune source ne le dit ; la place reste occupée | epic-004 |
+| Q7 | Les menus sont-ils visibles sans connexion ? | US-01 suppose une personne connectée ; US-02 ne le précise pas | epic-003 |
 
-*(À écrire au fil de leur apparition)*
+Décideur proposé : toute l'équipe, avec les cafétérias pour Q2 et Q6, et l'enseignant pour Q1.
 
 ---
 
-*SOLUTION_DESIGN.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée.*

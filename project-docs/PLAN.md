@@ -1,62 +1,155 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T15:04:03Z
 ---
 
-# PLAN.md — [Nom du projet]
+# PLAN.md — Plateforme de Cafétéria Fédérée
 
 **Répond à :** dans quel ordre, regroupé en quels Epics ?
 **Dépend de :** `SOLUTION_DESIGN.md` pour les identifiants de Workstream.
 
-> **Statut : structure de départ.** Toutes les sections sont génériques (motifs de séquencement et de priorisation, aucun contenu propre au produit à ce stade).
-
-> **Rappel de vocabulaire (générique — voir aussi `GLOSSARY.md` § Workstream, Epic et Milestone) :**
-> - **Epic** = *quand, et quelle quantité à la fois*. Étape de construction séquentielle et bornée dans le temps, regroupant un ou plusieurs Workstreams (définis dans `SOLUTION_DESIGN.md`). Identifiant `epic-NNN-name` (dossier à trois chiffres).
-> - **User story** = l'unité concrète de travail à l'intérieur d'un Epic. Identifiant `US-NNN`, séquentiel sur tout le projet, jamais remis à zéro par Epic.
-> - **Milestone** = ce qui est livré — la représentation GitHub d'un Epic, dès lors qu'un outil de suivi est utilisé.
+> **Statut : proposition à valider par l'équipe.** Le contenu vient des deux cahiers des charges ; le découpage en Epics et leur ordre sont une proposition. Le développement part de zéro : aucune user story n'est commencée.
 
 ---
 
 ## Vue d'ensemble des Epics
 
-> 1. Dans quel ordre les domaines fonctionnels seront-ils réellement travaillés, et pourquoi cet ordre ?
-> 2. Un Epic est-il bloqué par l'achèvement d'un autre ?
-> 3. Deux Epics pourraient-ils véritablement avancer en parallèle, ou le séquentiel est-il réellement nécessaire ici — et pourquoi ?
+| Epic | Objectif | Workstreams | User stories | Dépend de |
+|---|---|---|---|---|
+| `epic-001-fondations` | Une application vide démarre et chaque PR est vérifiée | WS-06, WS-07 | — | — |
+| `epic-002-environnement-test` | Chaque fusion sur `develop` arrive seule sur TEST | WS-07 | — | epic-001 |
+| `epic-003-comptes-et-menus` | Un étudiant voit où manger, un gérant tient son menu à jour | WS-01, WS-02, WS-03 | US-11, US-01, US-02, US-06, US-07 | epic-001 |
+| `epic-004-commandes` | Un étudiant commande pour un créneau, le gérant traite la commande | WS-04 | US-03, US-04, US-05, US-08 | epic-003 |
+| `epic-005-statistiques` | Gérants et direction suivent l'activité | WS-05 | US-09, US-10 | epic-004 |
+| `epic-006-exploitation` | L'équipe voit les pannes et sait restaurer les données | WS-08 | — | epic-002 |
+| `epic-007-production` | La version validée est en ligne, avec un retour arrière prouvé | WS-07, WS-08 | — | epic-005, epic-006 |
 
-*(À écrire — énoncez explicitement si ce projet travaille les Epics de façon séquentielle, un à la fois, ou autorise le travail en parallèle)*
+**Pourquoi cet ordre :**
+
+- **CI et déploiement d'abord.** Une application presque vide est plus facile à déployer qu'une application complète. Chaque story est ensuite testée et déployée dès sa fusion.
+- **Comptes et menus avant les commandes.** Une commande a besoin d'un étudiant, d'un produit et d'une cafétéria.
+- **Supervision et sauvegardes avant la production.**
+
+**Différence avec le calendrier Ops §10 :** il place la CI en semaine 10 et le déploiement sur TEST en semaine 11. Ce plan les avance, pour profiter du pipeline pendant tout le développement.
+
+**Rythme :** un Epic à la fois, avec deux exceptions :
+
+- si les serveurs ne sont pas prêts, `epic-003` commence sans attendre `epic-002` ;
+- `epic-006` peut avancer en parallèle d'`epic-004` ou d'`epic-005`, par d'autres personnes.
+
+**À décider :** la date de début et celle de la soutenance. Sans elles, aucun Epic n'a d'échéance.
 
 ## Tâches à accomplir — référence
 
-*Renvoi vers `PRD.md` § Tâches à accomplir, et non une seconde copie.*
+Définies dans le cahier Développement §2, et résumées dans `PRD.md` §2.
 
-> 1. Chaque tâche à accomplir correspond-elle à exactement un Epic, ou l'une d'elles s'étend-elle sur plusieurs ?
+| Tâche | User stories | Epics |
+|---|---|---|
+| **JTBD-ETU** — savoir où manger, commander et éviter l'attente | US-01 à US-05 | epic-003, epic-004 |
+| **JTBD-ADM** — gérer et piloter les cafétérias | US-06 à US-10 | epic-003, epic-004, epic-005 |
+| Transversale — s'authentifier avec un rôle | US-11 | epic-003 |
 
 ## Priorisation MoSCoW
 
-> 1. Pour chaque tâche à accomplir, qu'est-ce qui est vraiment *Must-have* (indispensable), par opposition à *Should* (souhaitable), *Could* (possible) ou *Won't* (exclu) pour la V1 ?
-> 2. Quel est le coût de s'être trompé sur quelque chose marqué indispensable et qui se révèle inutile ?
-> 3. Y a-t-il quelque chose marqué exclu dont on risque quand même de vous parler — et qui vaut d'être énoncé explicitement plutôt qu'abandonné en silence ?
+Cette priorisation est une proposition.
 
-*(À écrire)*
+| Priorité | Contenu |
+|---|---|
+| **Must** | US-01 à US-08 et US-11 ; affectation des gérants ; création des créneaux ; tests des règles critiques ; CI ; images versionnées ; TEST et PRODUCTION séparés ; HTTPS ; sauvegarde et restauration testée ; validation humaine avant production |
+| **Should** | Statistiques (US-09, US-10) ; supervision et trois alertes minimales ; limitation de débit ; journal des actions sensibles |
+| **Could** | Cache des menus ; filtre des statistiques par période ; Blue/Green |
+| **Won't (V1)** | Paiement en ligne ; notifications push ou e-mail ; application mobile native ; interface multilingue ; microservices ; Kubernetes ; Terraform complet |
+
+Les statistiques sont en *Should* parce que la plateforme reste utile sans elles. Elles font partie du MVP du PRD : ne les retirer qu'avec l'accord de l'enseignant.
+
+**Deux demandes du cahier Dev sont écartées pour l'instant :** les notifications (US-04, US-08) et les statistiques par période (US-09). Le PRD, plus récent, les exclut. Voir `SOLUTION_DESIGN.md` §15, Q1.
 
 ## Détail par Epic
 
-*Une section par Epic, une fois les Epics ci-dessus identifiés.*
+Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les travaux sans story dans les cahiers (pipeline, serveurs, créneaux…) en reçoivent une, à partir de US-012.
 
-> **Questions à se poser, pour chaque Epic :**
-> 1. Que livre cet Epic que le précédent ne livrait pas ?
-> 2. Quel ou quels Workstreams touche-t-il principalement ?
-> 3. Quel est l'objectif en une phrase qu'une partie prenante pourrait répéter correctement ?
+### epic-001-fondations
 
-*(À écrire)*
+**Objectif :** toute l'équipe peut lancer le projet, et aucune PR cassée ne passe.
+
+- Structures `backend/` et `frontend/`, créées avec les skills du kit.
+- Docker Compose de développement, avec PostgreSQL.
+- Première migration et route `/health`.
+- CI sur chaque PR vers `develop` : build, tests, `pip-audit`, `npm audit`, Gitleaks.
+- Branches `main` et `develop` protégées.
+
+**Terminé quand :** chaque membre a lancé le projet sur son poste et une PR cassée volontairement est bloquée.
+
+### epic-002-environnement-test
+
+**Objectif :** une fusion sur `develop` met à jour le site de test sans intervention.
+
+- Serveur Linux préparé et sécurisé (Ops §8.1) ; plan d'adressage et domaine documentés (Ops §3.3).
+- Images multi-étapes, versionnées par SHA et scannées avec Trivy.
+- Nginx avec HTTPS ; PostgreSQL non exposé.
+- Déploiement automatique, suivi d'un contrôle de `/health`.
+
+**Terminé quand :** le site de test répond en HTTPS avec la version du dernier commit de `develop`.
+
+### epic-003-comptes-et-menus
+
+**Objectif :** un étudiant sait où manger sans se déplacer.
+
+- Inscription, connexion et rôles (US-11) ; affectation des gérants par la direction.
+- Liste des cafétérias et statut d'ouverture (US-01) ; horaires (US-07).
+- Menus (US-02) et gestion des produits (US-06).
+
+**Terminé quand :** un changement fait par un gérant est visible par un étudiant, et un gérant ne peut pas modifier une autre cafétéria. Les risques R1 et R3 de `NFR.md` ont un test.
+
+### epic-004-commandes
+
+**Objectif :** un étudiant commande à l'avance et retire son repas à l'heure choisie.
+
+- Gestion des créneaux et de leur capacité.
+- Commande (US-03), réservation du créneau (US-05) et suivi (US-04).
+- Traitement des commandes par le gérant (US-08).
+
+**Terminé quand :** une commande va de `en_attente` à `recuperee` sur TEST, et un test prouve qu'un créneau ne dépasse jamais sa capacité (R2).
+
+### epic-005-statistiques
+
+**Objectif :** les gérants et la direction décident à partir de chiffres fiables.
+
+- Ventes et produits populaires d'une cafétéria (US-09).
+- Vue consolidée, filtrable par entité (US-10).
+
+**Terminé quand :** les totaux correspondent aux commandes d'un jeu de données connu.
+
+### epic-006-exploitation
+
+**Objectif :** l'équipe est alertée d'une panne et sait restaurer les données.
+
+- Prometheus, Grafana, Loki, Alertmanager et les trois alertes minimales (Ops §7).
+- Sauvegarde quotidienne, rotation et copie hors du serveur (Ops §9).
+- Restauration sur une base vierge, chronométrée et documentée.
+
+**Terminé quand :** une panne provoquée déclenche une alerte et une restauration a réussi.
+
+### epic-007-production
+
+**Objectif :** les utilisateurs accèdent à une version validée, que l'équipe sait annuler.
+
+- Même image que celle validée sur TEST, sans nouveau build.
+- Approbation humaine dans GitHub avant la mise en production.
+- Exercice de retour à la version précédente, migration de base comprise.
+- Tests de disponibilité, documentation finale et démonstration.
+
+**Terminé quand :** la production répond en HTTPS et le retour arrière a été exécuté et chronométré.
 
 ## Prochaines étapes immédiates
 
-> 1. Quelle est la toute prochaine action concrète — et non une reformulation de la feuille de route entière ?
-> 2. Cette section risque-t-elle de devenir vite obsolète — le statut au quotidien devrait-il plutôt vivre dans un suivi dédié (`project-docs/execution/EPIC_EXECUTION.md`) ?
+1. Valider ce plan et les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
+2. Créer et protéger la branche `develop`.
+3. Lancer la recherche des serveurs et du domaine (Q5), car elle dépend de délais extérieurs.
+4. Affiner `epic-001-fondations` et écrire ses user stories.
 
-*(À écrire)*
+Le statut quotidien se suit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
 
 ---
 
-*PLAN.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*PLAN.md — Plateforme de Cafétéria Fédérée.*
