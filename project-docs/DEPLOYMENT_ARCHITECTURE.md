@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-16T16:15:16Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -40,7 +40,9 @@ Seul Nginx est exposé publiquement sur 80/443. PostgreSQL et le port applicatif
 | TEST / staging | Fusion sur `develop`, déploiement automatique | Base et secrets propres à TEST ; ne jamais réutiliser les données de production | Exigence source ; hôte, domaine et capacité à décider |
 | Production | Promotion avec validation humaine | Base et secrets distincts ; image de version précise | Exigence source ; hôte, domaine et approbateurs à décider |
 
-Le cahier Ops propose HTTPS sur les deux environnements et une supervision commune. Le matériel, les adresses IP, DNS, registre, hébergeur, stratégie de haute disponibilité et dimensionnement ne sont pas renseignés dans les sources.
+**Hôte retenu le 2026-12-16 :** la VM `fds-vm`. Son adresse, son port SSH et son compte ne s'écrivent pas dans ce dépôt public ; ils iront dans les secrets GitHub Actions. Voir les questions Q5 et Q8 de `SOLUTION_DESIGN.md` §15.
+
+Le cahier Ops propose HTTPS sur les deux environnements et une supervision commune. Le dimensionnement de la VM, le DNS, le registre, et la stratégie de haute disponibilité ne sont pas renseignés dans les sources.
 
 ## 4. Images et déploiement
 

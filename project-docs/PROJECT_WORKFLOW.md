@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-16T16:15:16Z
 ---
 
 # PROJECT_WORKFLOW.md — Plateforme de Cafétéria Fédérée
@@ -48,13 +48,11 @@ updated: 2026-12-16T15:04:03Z
 
 Le cahier Opérations demande un seul dépôt et un seul backlog pour les deux équipes, sans nommer d'outil.
 
-**Proposition :** suivre le travail dans des fichiers, et se servir de GitHub pour les PR, les revues et le pipeline.
+**Décision du 2026-12-16 :** suivre le travail dans des fichiers, et se servir de GitHub pour les PR, les revues et le pipeline.
 
 - Le statut de chaque user story est dans `project-docs/execution/EPIC_EXECUTION.md`.
 - Chaque user story a son fichier, sous `project-docs/execution/`.
 - Pas d'issues, de Milestones ni de tableau GitHub Projects : un seul endroit à tenir à jour.
-
-Si l'équipe confirme, supprimer l'option GitHub de `CLAUDE.md`. Sinon, y garder l'option GitHub et configurer les skills `epic` et `user-story`.
 
 **États :**
 
@@ -121,8 +119,7 @@ Une commande, une fois par clone. Elle active `.githooks/pre-commit`, qui estamp
 2. Protéger `main` et `develop` : PR obligatoire, une approbation, pas de force push.
 3. Inviter tous les membres de l'équipe.
 4. Répartir les quatre casquettes de `ORCHESTRATION.md` §2 bis.
-5. Confirmer l'outil de suivi et ajuster `CLAUDE.md`.
-6. Ajouter la CI aux contrôles obligatoires, une fois le premier workflow en place.
+5. Ajouter la CI aux contrôles obligatoires, une fois le premier workflow en place.
 
 ---
 

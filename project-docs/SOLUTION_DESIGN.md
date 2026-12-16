@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-16T16:15:16Z
 ---
 
 # SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée
@@ -70,7 +70,7 @@ Nginx ── /        ──► Frontend React (fichiers statiques)
 
 Cette carte existe en deux exemplaires séparés, TEST et PRODUCTION, observés par une supervision commune (Ops §3.1).
 
-**Organisation du backend — décision proposée : les quatre couches du kit**, dans un seul service `backend/`.
+**Organisation du backend : les quatre couches du kit** (ADR 8), dans un seul service `backend/`.
 
 | Couche | Rôle |
 |---|---|
@@ -81,7 +81,7 @@ Cette carte existe en deux exemplaires séparés, TEST et PRODUCTION, observés 
 
 Chaque module du cahier Dev §5.2 a ses fichiers dans chaque couche, par exemple `bll/bll_commande.py`. Le cahier demande des modules séparés sans imposer de couches : les deux sont compatibles.
 
-**Organisation du frontend — décision proposée : Feature-Sliced Design**, dans `frontend/`, en commençant avec `app/`, `pages/`, `entities/` et `shared/`.
+**Organisation du frontend : Feature-Sliced Design**, dans `frontend/`, en commençant avec `app/`, `pages/`, `entities/` et `shared/`.
 
 **Pourquoi suivre le kit :** le projet part de zéro, les skills `scaffold-backend-service` et `scaffold-frontend-app` créent ces structures, et un test vérifie le sens des imports. **Le coût :** plus de fichiers par fonctionnalité et un temps d'apprentissage pour l'équipe. Le raisonnement complet est dans `_ARCHITECTURE_EXPLAINED.md`.
 
@@ -90,7 +90,8 @@ Chaque module du cahier Dev §5.2 a ses fichiers dans chaque couche, par exemple
 | Partie | Choix | Source |
 |---|---|---|
 | Backend | Python 3.12, FastAPI, Pydantic | Dev §5.1, Ops §4.1 |
-| Accès aux données | SQLAlchemy 2, Alembic | Dev §5.1 |
+| Accès aux données | SQLAlchemy 2, Alembic, `psycopg` 3 | Dev §5.1, ADR 12 |
+| Dépendances Python | `uv` | ADR 12 |
 | Base de données | PostgreSQL 16, y compris en développement et en CI | Dev §5.1, Ops §4.3 |
 | Frontend | React, TypeScript, Vite | Dev §5.1 |
 | Style, routage, état | Tailwind CSS, React Router, TanStack Query, Zustand | **Proposition** (kit) |
@@ -242,10 +243,11 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | 5 | Table `gestionnaire_cafeteria` (N:N) | Déduire la cafétéria de l'entité du compte | Une entité peut avoir plusieurs cafétérias ; permet plusieurs gérants | **Proposée** |
 | 6 | Prix copié dans la ligne de commande | Relire le prix du produit | L'historique doit rester exact | Issue des cahiers |
 | 7 | Statut ouvert/fermé calculé | Statut stocké (cahier Dev §4.2) | Une seule source de vérité : les horaires | Issue du PRD §5 |
-| 8 | Les quatre couches du kit | Deux couches, routes et services | Structure vérifiable par un test et déjà outillée | **Proposée** |
+| 8 | Les quatre couches du kit | Deux couches, routes et services | Structure vérifiable par un test et déjà outillée | Acceptée le 2026-12-16 |
 | 9 | Adresse d'API relative dans le frontend | Adresse par environnement | Permet la même image sur TEST et en PRODUCTION | **Proposée** |
 | 10 | Images identifiées par SHA | Tag `latest` | Savoir ce qui tourne et pouvoir revenir en arrière | Issue des cahiers |
-| 11 | PostgreSQL dès le développement | SQLite au départ (kit) | Tester les verrous et les types réels | **Proposée** |
+| 11 | PostgreSQL dès le développement | SQLite au départ (kit) | Tester les verrous et les types réels | Acceptée le 2026-12-16 |
+| 12 | `uv` et `psycopg` 3 synchrone | `pip` et `requirements.txt` (exemple du cahier Ops) ; pilote asynchrone | Versions verrouillées et Python 3.12 fourni ; code plus simple à écrire et à tester | Acceptée le 2026-12-16 |
 
 ## 15. Questions ouvertes
 
@@ -255,9 +257,10 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | Q2 | Qui crée les créneaux, à quel rythme et avec quelle capacité ? | Sans créneau, aucune commande n'est possible ; aucune user story ne le prévoit | epic-004 |
 | Q3 | Comment créer les comptes gérant et direction, dont le tout premier ? | L'inscription ne crée que des étudiants | epic-003 |
 | Q4 | Production déclenchée par une fusion sur `main` (Ops §2.4) ou par un tag `vX.Y.Z` (`ORCHESTRATION.md`) ? | Deux règles incompatibles dans les documents | epic-007 |
-| Q5 | Quels serveurs, quel domaine, quel accès réseau ? | Ops §3.3 laisse ces choix à l'équipe ; délais extérieurs | epic-002 |
+| Q5 | La VM `fds-vm` est retenue pour le déploiement. Reste à savoir : ses ressources, l'ouverture des ports 80 et 443, le domaine, et si elle porte TEST et PRODUCTION | Une seule VM pour les deux environnements est un point de défaillance commun, et Nginx doit y servir deux sites | epic-002 |
 | Q6 | Un étudiant peut-il annuler sa commande ? Que devient une commande jamais retirée ? | Aucune source ne le dit ; la place reste occupée | epic-004 |
 | Q7 | Les menus sont-ils visibles sans connexion ? | US-01 suppose une personne connectée ; US-02 ne le précise pas | epic-003 |
+| Q8 | Comment GitHub Actions atteint-il les serveurs : SSH (Ops §6.3) ou un runner installé sur place ? | `fds-vm` a une adresse publique : SSH semble possible, à vérifier depuis GitHub. Un runner sur place est risqué avec un dépôt public | epic-002 |
 
 Décideur proposé : toute l'équipe, avec les cafétérias pour Q2 et Q6, et l'enseignant pour Q1.
 

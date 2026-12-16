@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T16:15:16Z
 ---
 
 # ORCHESTRATION.md — Cafétéria Fédérée
@@ -178,10 +178,10 @@ Règle de décision : si une tâche touche à la confidentialité, aux données,
 
 | Phase | Topologie | Modèle | Contenu |
 |---|---|---|---|
-| 01 Fondations | selon dépendances | — | schéma multi-facultés, contrats d'API et pipeline minimal décidés par l'équipe avant les changements dépendants |
-| 02 Squelette | séquentielle | — | infra → pipeline → déploiement TEST → smoke test si ce jalon fait partie du plan de livraison |
-| 03 Essaim (optionnel) | parallèle, sous conditions | — | workers `dev` par module, seulement si contrats figés, fichiers disjoints et branches/worktrees séparés |
-| 04 Audit | lecture seule, selon le risque | — | isolation, concurrence, secrets et ports ; audit complet avant mise en production si l'équipe l'exige |
+| 01 Fondations (epic-001) | selon dépendances | — | schéma multi-facultés, contrats d'API et pipeline minimal décidés par l'équipe avant les changements dépendants |
+| 02 Squelette (epic-002) | séquentielle | — | infra → pipeline → déploiement TEST → smoke test |
+| 03 Essaim, optionnel (epic-003 à 005) | parallèle, sous conditions | — | workers `dev` par module, seulement si contrats figés, fichiers disjoints et branches/worktrees séparés |
+| 04 Audit (avant epic-007) | lecture seule, selon le risque | — | isolation, concurrence, secrets et ports ; audit complet avant mise en production si l'équipe l'exige |
 
 Le découpage en phases est un exemple d'organisation, pas une obligation pour chaque US. L'essaim est facultatif et vient après la stabilisation des contrats et des protections nécessaires.
 
@@ -223,7 +223,7 @@ Chaque erreur récurrente découverte est ajoutée ici ou au fichier de rôle co
 
 - Le cahier Développement constitue la référence des besoins applicatifs : rôles étudiant, administrateur de cafétéria et direction ; modules Auth, Cafétérias/Entités, Menus/Produits, Commandes et Statistiques ; API `/api/v1/…` ; PostgreSQL et endpoint `/health`.
 - Le cahier Opérations constitue la référence pour la cible : Docker Compose, environnements TEST et PRODUCTION séparés, Nginx/HTTPS, PostgreSQL non exposé, CI GitHub Actions, scans de sécurité, sauvegardes et restauration testée.
-- Avant de déléguer une story de commande/réservation, clarifier le modèle des créneaux et leur capacité : les US-03/05 l'exigent, mais le schéma source ne définit pas encore l'entité de créneau.
+- Avant de déléguer une story de commande/réservation, vérifier que l'équipe a validé la table `creneau_retrait` (`SOLUTION_DESIGN.md` §14, ADR 4) et répondu à Q2 : le cahier source ne définit pas les créneaux.
 - Pour toute tâche d'autorisation, vérifier la portée par cafétéria en plus du rôle. Les données des différentes entités ne doivent pas être accessibles par un administrateur non autorisé.
 - La promotion de production requiert une validation humaine. L'image de production doit être précisément versionnée ; l'exemple Compose `TAG:-latest` du cahier Ops contredit l'interdiction de `latest` énoncée dans ce même cahier.
 - Une restauration de version applicative ne restaure pas le schéma PostgreSQL. Toute migration doit documenter sa compatibilité avec le rollback ou la procédure de restauration de données.
