@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T16:09:02Z
-updated: 2026-12-16T16:15:16Z
+updated: 2026-12-16T18:42:10Z
 ---
 
 # Affinage — epic-001-fondations
@@ -33,7 +33,7 @@ US-014 peut avancer en même temps que US-012 et US-013, avec une autre personne
 | E1-1 | Les gabarits backend du kit utilisent SQLite par défaut | US-013 retire cette valeur par défaut : `DATABASE_URL` devient obligatoire et pointe vers PostgreSQL | À traiter |
 | E1-2 | Aucun modèle de données n'existe avant epic-003 | `PLAN.md` prévoyait une « première migration » ici. US-013 vérifie seulement qu'Alembic atteint PostgreSQL ; la première table vient avec epic-003 | `PLAN.md` corrigé |
 | E1-3 | Le skill backend exige `PRD.md`, `CLAUDE.md` et `README.md` dans `backend/` | US-013 crée trois fichiers courts, qui renvoient vers `project-docs/` au lieu de le recopier | À traiter (US-013) |
-| E1-4 | Sous Windows, Git convertit les fins de ligne en CRLF ; un script shell en CRLF échoue dans un conteneur Linux | US-012 ajoute un `.gitattributes` qui garde les scripts et Dockerfiles en LF | À traiter |
+| E1-4 | Sous Windows, Git convertit les fins de ligne en CRLF ; un script shell en CRLF échoue dans un conteneur Linux | US-012 ajoute un `.gitattributes` qui garde les scripts et Dockerfiles en LF | Traité |
 | E1-5 | `pip-audit` ne filtre pas par gravité | Toute vulnérabilité connue bloque la PR ; une exception se fait par identifiant, avec sa raison écrite | À traiter |
 | E1-6 | L'agent `dev` n'a pas le droit de modifier les Dockerfiles ni Compose | Ils sont confiés à `infra`, même dans `backend/` et `frontend/` | Pris en compte |
 
