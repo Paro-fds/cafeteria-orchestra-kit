@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variables d'environnement : jamais commitées (le dépôt est public).
+.env
+.env.*
+!.env.example

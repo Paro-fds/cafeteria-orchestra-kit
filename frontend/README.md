@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T18:56:32Z
-updated: 2026-12-16T19:00:14Z
+updated: 2026-12-16T19:10:47Z
 ---
 
 # Frontend — Plateforme de Cafétéria Fédérée
@@ -53,8 +53,8 @@ src/
   shared/   api/ (frontière réseau), config/, lib/, ui/
   main.tsx  seul fichier à la racine de src/ : monte <App />
 tests/
-  pure/      sans DOM ni React
-  rendered/  tout ce qui rend un composant (Testing Library)
+  pure/      sans DOM ni React (environnement Vitest `node`, sous-dossiers permis)
+  rendered/  tout ce qui rend un composant (jsdom, Testing Library)
 ```
 
 Un import ne va que vers une couche inférieure (`app` → `pages` → `shared`). Les couches `entities/`, `features/` et `widgets/` sont créées par la première user story qui en a besoin, pas avant.

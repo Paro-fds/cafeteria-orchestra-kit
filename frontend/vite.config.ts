@@ -23,8 +23,28 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { proxy },
   test: {
-    environment: 'jsdom',
     globals: true,
     setupFiles: './src/shared/config/test-setup.ts',
+    // Deux projets : `pure/` tourne dans l'environnement `node`, où tout accès
+    // au DOM échoue réellement ; `rendered/` tourne dans jsdom.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'pure',
+          environment: 'node',
+          include: ['tests/pure/**/*.test.{ts,tsx}'],
+          setupFiles: [],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'rendered',
+          environment: 'jsdom',
+          include: ['tests/rendered/**/*.test.{ts,tsx}'],
+        },
+      },
+    ],
   },
 })
