@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T16:15:16Z
+updated: 2026-12-16T16:34:29Z
 ---
 
 # SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée
@@ -257,7 +257,7 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | Q2 | Qui crée les créneaux, à quel rythme et avec quelle capacité ? | Sans créneau, aucune commande n'est possible ; aucune user story ne le prévoit | epic-004 |
 | Q3 | Comment créer les comptes gérant et direction, dont le tout premier ? | L'inscription ne crée que des étudiants | epic-003 |
 | Q4 | Production déclenchée par une fusion sur `main` (Ops §2.4) ou par un tag `vX.Y.Z` (`ORCHESTRATION.md`) ? | Deux règles incompatibles dans les documents | epic-007 |
-| Q5 | La VM `fds-vm` est retenue pour le déploiement. Reste à savoir : ses ressources, l'ouverture des ports 80 et 443, le domaine, et si elle porte TEST et PRODUCTION | Une seule VM pour les deux environnements est un point de défaillance commun, et Nginx doit y servir deux sites | epic-002 |
+| Q5 | La VM `fds-vm` est retenue (constats : `DEPLOYMENT_ARCHITECTURE.md` §3). L'UEH accepte-t-elle de rediriger deux sous-domaines vers elle ? Porte-t-elle aussi la PRODUCTION ? | Les ports publics 80 et 443 n'arrivent pas sur la VM ; sa mémoire est partagée avec d'autres projets | epic-002 |
 | Q6 | Un étudiant peut-il annuler sa commande ? Que devient une commande jamais retirée ? | Aucune source ne le dit ; la place reste occupée | epic-004 |
 | Q7 | Les menus sont-ils visibles sans connexion ? | US-01 suppose une personne connectée ; US-02 ne le précise pas | epic-003 |
 | Q8 | Comment GitHub Actions atteint-il les serveurs : SSH (Ops §6.3) ou un runner installé sur place ? | `fds-vm` a une adresse publique : SSH semble possible, à vérifier depuis GitHub. Un runner sur place est risqué avec un dépôt public | epic-002 |

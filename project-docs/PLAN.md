@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T16:15:16Z
+updated: 2026-12-16T16:34:29Z
 ---
 
 # PLAN.md — Plateforme de Cafétéria Fédérée
@@ -104,7 +104,8 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 **Objectif :** une fusion sur `develop` met à jour le site de test sans intervention.
 
-- Serveur Linux préparé et sécurisé (Ops §8.1) ; plan d'adressage et domaine documentés (Ops §3.3).
+- VM `fds-vm` : compte réservé au projet, mémoire limitée par conteneur, règles de sécurité du cahier Ops §8.1 vérifiées sans gêner les autres projets.
+- Sous-domaines redirigés par l'UEH.
 - Images multi-étapes, versionnées par SHA et scannées avec Trivy.
 - Nginx avec HTTPS ; PostgreSQL non exposé.
 - Déploiement automatique, suivi d'un contrôle de `/health`.
@@ -166,7 +167,7 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 1. Valider ce plan et les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
 2. Répartir les quatre casquettes de l'équipe (`ORCHESTRATION.md` §2 bis).
 3. Créer et protéger la branche `develop` : les agents comparent leur travail à cette branche.
-4. Vérifier la VM `fds-vm` et demander le domaine (Q5), car ils dépendent de délais extérieurs.
+4. Demander à l'UEH les deux sous-domaines et leur redirection vers `fds-vm` (Q5), car ce délai ne dépend pas de l'équipe.
 5. Lancer la première session `/orchestrer US-012`.
 
 Le statut quotidien se suit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
