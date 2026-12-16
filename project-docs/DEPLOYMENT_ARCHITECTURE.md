@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-16T16:34:29Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -40,7 +40,32 @@ Seul Nginx est exposé publiquement sur 80/443. PostgreSQL et le port applicatif
 | TEST / staging | Fusion sur `develop`, déploiement automatique | Base et secrets propres à TEST ; ne jamais réutiliser les données de production | Exigence source ; hôte, domaine et capacité à décider |
 | Production | Promotion avec validation humaine | Base et secrets distincts ; image de version précise | Exigence source ; hôte, domaine et approbateurs à décider |
 
-Le cahier Ops propose HTTPS sur les deux environnements et une supervision commune. Le matériel, les adresses IP, DNS, registre, hébergeur, stratégie de haute disponibilité et dimensionnement ne sont pas renseignés dans les sources.
+**Hôte retenu le 2026-12-16 :** la VM `fds-vm`. Son adresse, son port SSH et son compte ne s'écrivent pas dans ce dépôt public ; ils iront dans les secrets GitHub Actions. Voir les questions Q5 et Q8 de `SOLUTION_DESIGN.md` §15.
+
+**Constats sur la VM, le 2026-12-16 :**
+
+| Sujet | Constat | Conséquence |
+|---|---|---|
+| Système | Ubuntu 26.04, architecture x86-64, 4 processeurs ; Docker et Compose installés | Images à construire pour x86-64 |
+| Mémoire | 7,3 Go au total, environ 4,3 Go disponibles | Mesurer TEST avant d'ajouter PRODUCTION et la supervision |
+| Disque | 63 Go libres | Suffisant ; prévoir la suppression des anciennes images |
+| Partage | D'autres projets tournent sur la VM | Limiter la mémoire de chaque conteneur ; ne toucher à aucune autre pile |
+| Ports | 80 et 443 sont libres sur la VM ; plusieurs ports courants sont pris par d'autres projets | Seul Nginx publie un port ; tous les autres services restent internes |
+| Accès web | Les ports publics 80 et 443 arrivent sur un serveur web de l'UEH, pas sur la VM | Le site ne peut pas être en ligne sans une redirection faite par l'UEH |
+| Compte | Le compte actuel est partagé et peut piloter Docker, donc lire les secrets de toutes les piles | **Proposition :** demander un compte réservé au projet |
+
+**Chemin proposé pour le HTTPS :**
+
+```text
+Navigateur ──HTTPS──► serveur web de l'UEH ──► Nginx sur fds-vm ──► frontend / backend
+                      certificat *.ueh.edu.ht
+```
+
+**Demande à faire à l'UEH :** créer `cafeteria.ueh.edu.ht` et `cafeteria-test.ueh.edu.ht`, et les rediriger vers la VM. Leur certificat couvre déjà ces noms, donc Let's Encrypt ne serait pas nécessaire. Le cahier Ops cite `cafeteria.fds.edu.ht` : il serait remplacé si l'UEH accepte.
+
+**À décider avec l'UEH :** chiffrer aussi le trajet entre leur serveur et la VM, car le cahier Dev §7.2 demande HTTPS de bout en bout.
+
+Le cahier Ops propose HTTPS sur les deux environnements et une supervision commune. Le DNS, le registre et la stratégie de haute disponibilité ne sont pas renseignés dans les sources.
 
 ## 4. Images et déploiement
 

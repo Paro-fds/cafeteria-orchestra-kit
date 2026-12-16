@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-16T16:34:29Z
 ---
 
 # PLAN.md — Plateforme de Cafétéria Fédérée
@@ -39,6 +39,26 @@ updated: 2026-12-16T15:04:03Z
 
 **À décider :** la date de début et celle de la soutenance. Sans elles, aucun Epic n'a d'échéance.
 
+## Orchestration des agents par Epic
+
+Chaque user story passe par `/orchestrer US-NNN`. Les règles, les rôles et le format des briefs sont dans `ORCHESTRATION.md` ; ce tableau dit seulement quels agents prévoir.
+
+| Epic | Agents qui écrivent, dans l'ordre | Vérificateurs | Ce que seul un humain fait |
+|---|---|---|---|
+| epic-001 | `dev` (structures), `infra` (Compose local), `pipeline` (CI) | `secu`, `reviewer` | Protéger les branches ; rendre la CI obligatoire |
+| epic-002 | `infra` (images, Nginx), `pipeline` (déploiement) | `secu` | Préparer le serveur, le domaine et les secrets |
+| epic-003 | `dev` | `secu` (authentification), `reviewer` | Répondre à Q3 et Q7 |
+| epic-004 | `dev` | `secu` (accès), `reviewer` (concurrence) | Répondre à Q1, Q2 et Q6 |
+| epic-005 | `dev` | `secu` (accès), `reviewer` | Vérifier les chiffres affichés |
+| epic-006 | `infra`, puis `dev` (route de métriques) | `secu` | Installer sur le serveur ; chronométrer une restauration |
+| epic-007 | `pipeline`, `infra` | `secu`, `reviewer` sur l'ensemble | Répondre à Q4 ; approuver la production ; exécuter le retour arrière |
+
+Les questions Q1 à Q8 sont dans `SOLUTION_DESIGN.md` §15.
+
+**Travail en parallèle entre agents :** possible à partir d'epic-003, une fois TEST en place et les trois conditions d'`ORCHESTRATION.md` §5 bis réunies. Jamais pour `infra` ni `pipeline`.
+
+**Preuve :** chaque session en parcours complet laisse une entrée dans `orchestration-log/`, avec le nom de la personne aux commandes. Chaque membre de l'équipe doit avoir dirigé au moins une session.
+
 ## Tâches à accomplir — référence
 
 Définies dans le cahier Développement §2, et résumées dans `PRD.md` §2.
@@ -74,7 +94,7 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 - Structures `backend/` et `frontend/`, créées avec les skills du kit.
 - Docker Compose de développement, avec PostgreSQL.
-- Première migration et route `/health`.
+- Connexion à PostgreSQL vérifiée, outil de migration prêt et route `/health`.
 - CI sur chaque PR vers `develop` : build, tests, `pip-audit`, `npm audit`, Gitleaks.
 - Branches `main` et `develop` protégées.
 
@@ -84,7 +104,8 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 **Objectif :** une fusion sur `develop` met à jour le site de test sans intervention.
 
-- Serveur Linux préparé et sécurisé (Ops §8.1) ; plan d'adressage et domaine documentés (Ops §3.3).
+- VM `fds-vm` : compte réservé au projet, mémoire limitée par conteneur, règles de sécurité du cahier Ops §8.1 vérifiées sans gêner les autres projets.
+- Sous-domaines redirigés par l'UEH.
 - Images multi-étapes, versionnées par SHA et scannées avec Trivy.
 - Nginx avec HTTPS ; PostgreSQL non exposé.
 - Déploiement automatique, suivi d'un contrôle de `/health`.
@@ -144,9 +165,10 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 ## Prochaines étapes immédiates
 
 1. Valider ce plan et les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
-2. Créer et protéger la branche `develop`.
-3. Lancer la recherche des serveurs et du domaine (Q5), car elle dépend de délais extérieurs.
-4. Affiner `epic-001-fondations` et écrire ses user stories.
+2. Répartir les quatre casquettes de l'équipe (`ORCHESTRATION.md` §2 bis).
+3. Créer et protéger la branche `develop` : les agents comparent leur travail à cette branche.
+4. Demander à l'UEH les deux sous-domaines et leur redirection vers `fds-vm` (Q5), car ce délai ne dépend pas de l'équipe.
+5. Lancer la première session `/orchestrer US-012`.
 
 Le statut quotidien se suit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
 

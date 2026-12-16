@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T16:15:16Z
 ---
 
-# EPIC_EXECUTION.md — [Nom du projet]
+# EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
 
 **Répond à :** quel est le statut de chaque user story, à l'instant ?
 **Dépend de :** `PLAN.md` pour les noms des Epics.
@@ -16,12 +16,19 @@ updated: 2026-12-16T14:23:49Z
 
 ---
 
-## epic-001-\<nom-à-confirmer\>
+## epic-001-fondations
 
-| User story | Titre | Statut |
-|---|---|---|
-| | | |
+**Workstreams :** WS-06 Qualité & Intégration continue, WS-07 Environnements & Déploiement
+**Statut :** 🔲 Pas démarré — affinage confirmé : [epic-001-refinement.md](epic-001-fondations/epic-001-refinement.md)
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| US-012 | Base PostgreSQL locale | 🔲 À faire | [US-012.md](epic-001-fondations/US-012.md) |
+| US-013 | Structure du backend | 🔲 À faire | [US-013.md](epic-001-fondations/US-013.md) |
+| US-014 | Structure du frontend | 🔲 À faire | [US-014.md](epic-001-fondations/US-014.md) |
+| US-015 | Lancer toute l'application | 🔲 À faire | [US-015.md](epic-001-fondations/US-015.md) |
+| US-016 | Intégration continue | 🔲 À faire | [US-016.md](epic-001-fondations/US-016.md) |
 
 ---
 
-*EPIC_EXECUTION.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée.*
