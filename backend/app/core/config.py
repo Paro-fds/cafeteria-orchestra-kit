@@ -1,7 +1,7 @@
 from pydantic import SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.core.database_url import DATABASE_URL_PREFIX, check_database_url
+from app.core.database_url import DATABASE_URL_PREFIX, FORM_HINT, check_database_url
 from app.core.exceptions import ConfigurationError
 
 LOG_LEVELS = ("TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
@@ -45,8 +45,7 @@ def load_settings() -> Settings:
         )
         if "DATABASE_URL" in names:
             message += (
-                f" DATABASE_URL doit avoir la forme {DATABASE_URL_PREFIX}"
-                "utilisateur:motdepasse@hote:port/base (« @ » du mot de passe encodé en %40)."
+                f" DATABASE_URL doit commencer par {DATABASE_URL_PREFIX} ; {FORM_HINT}."
             )
         if "LOG_LEVEL" in names:
             message += f" LOG_LEVEL : valeurs admises {', '.join(LOG_LEVELS)}."

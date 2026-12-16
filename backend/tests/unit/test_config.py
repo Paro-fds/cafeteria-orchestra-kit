@@ -58,12 +58,15 @@ def test_application_refuses_to_start_without_database_url(tmp_path, monkeypatch
 @pytest.mark.parametrize(
     "bad_url",
     [
-        "postgresql+psycopg://cafeteria:SECRETfactice",
-        "postgresql+psycopg://cafeteria:fact@SECRETfin@127.0.0.1/base",
-        "postgresql+psycopg://cafeteria:SECRETfactice@/base",
-        "postgresql+psycopg://cafeteria:SECRETfactice@127.0.0.1:port/base",
-        "postgresql+psycopg://cafeteria:SECRETfactice@127.0.0.1:5432",
-        "postgresql+psycopg://cafeteria:SECRETfactice@127.0.0.1:5432/",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice",
+        "postgresql+psycopg://cafeteria:fact@LEAKMARKfin@127.0.0.1/base",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice@/base",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice@127.0.0.1:port/base",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice@127.0.0.1:5432",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice@127.0.0.1:5432/",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice@127.0.0.1:/base",
+        "postgresql+psycopg://cafeteria@127.0.0.1:5432/base?password=LEAKMARKfactice",
+        "postgresql+psycopg://cafeteria@127.0.0.1:5432/base?sslmode=require&Password=LEAKMARKfactice",
     ],
 )
 def test_malformed_database_url_is_rejected_without_any_value(monkeypatch, bad_url):
@@ -73,11 +76,12 @@ def test_malformed_database_url_is_rejected_without_any_value(monkeypatch, bad_u
         load_settings()
 
     assert "DATABASE_URL" in str(error.value)
-    assert "SECRET" not in str(error.value)
+    assert "%40" in str(error.value) and "%23" in str(error.value) and "%2F" in str(error.value)
+    assert "LEAKMARK" not in str(error.value)
     assert error.value.__suppress_context__ and error.value.__cause__ is None
 
 
-@pytest.mark.parametrize("bad_url", ["postgresql+psycopg://cafeteria:SECRETfactice", "postgresql+psycopg://c:fact@SECRETfin@127.0.0.1/b"])
+@pytest.mark.parametrize("bad_url", ["postgresql+psycopg://cafeteria:LEAKMARKfactice", "postgresql+psycopg://c:fact@LEAKMARKfin@127.0.0.1/b"])
 def test_malformed_url_makes_the_application_and_alembic_fail_without_leak(tmp_path, bad_url):
     from pathlib import Path
 
@@ -91,7 +95,7 @@ def test_malformed_url_makes_the_application_and_alembic_fail_without_leak(tmp_p
 
         assert result.returncode != 0
         assert "DATABASE_URL" in result.stderr
-        assert "SECRET" not in result.stdout + result.stderr
+        assert "LEAKMARK" not in result.stdout + result.stderr
 
 
 def test_valid_url_with_encoded_password_is_accepted(monkeypatch):
@@ -117,7 +121,7 @@ def test_unknown_log_level_is_refused_and_named(monkeypatch):
 
 
 def test_application_starts_with_lowercase_log_level(tmp_path, test_database_url):
-    env = {**os.environ, "DATABASE_URL": test_database_url, "LOG_LEVEL": "debug"}
+    env = {**os.environ, "DATABASE_URL": test_database_url.get_secret_value(), "LOG_LEVEL": "debug"}
     result = subprocess.run(
         [sys.executable, "-c", "import app.main"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60
     )

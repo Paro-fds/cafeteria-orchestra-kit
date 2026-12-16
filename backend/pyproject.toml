@@ -28,3 +28,6 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Traces courtes : le style long affiche les arguments et variables locales des
+# bibliothèques (psycopg), donc l'URL de connexion avec son mot de passe.
+addopts = "--tb=short"

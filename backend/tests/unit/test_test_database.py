@@ -42,13 +42,13 @@ def test_database_name_must_contain_test(tmp_path):
 @pytest.mark.parametrize(
     "bad",
     [
-        "postgresql+psycopg://cafeteria:SECRETfactice",
-        "postgresql+psycopg://cafeteria:fact@SECRETfin@127.0.0.1/x_test",
-        "postgresql+psycopg://cafeteria:SECRETfactice@/x_test",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice",
+        "postgresql+psycopg://cafeteria:fact@LEAKMARKfin@127.0.0.1/x_test",
+        "postgresql+psycopg://cafeteria:LEAKMARKfactice@/x_test",
     ],
 )
 def test_malformed_url_is_rejected_without_leaking(tmp_path, bad):
     with pytest.raises(TestDatabaseConfigError) as error:
         resolve_test_database_url({"TEST_DATABASE_URL": bad}, tmp_path / ".env")
 
-    assert "SECRET" not in str(error.value)
+    assert "LEAKMARK" not in str(error.value)

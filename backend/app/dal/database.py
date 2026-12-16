@@ -1,4 +1,4 @@
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, pool
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
@@ -21,6 +21,10 @@ def build_engine(url: str, **kwargs) -> Engine:
 
 
 engine = build_engine(settings.database_url.get_secret_value())
+
+# Moteur réservé à /health : chaque contrôle ouvre une connexion neuve, qui se
+# ferme aussitôt. Il ne prend donc rien au pool de l'application.
+health_engine = build_engine(settings.database_url.get_secret_value(), poolclass=pool.NullPool)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

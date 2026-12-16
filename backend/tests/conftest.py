@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 import pytest
+from pydantic import SecretStr
 
 from tests.support import TestDatabaseConfigError, resolve_test_database_url
 
@@ -25,5 +26,7 @@ os.environ["DATABASE_URL"] = _test_url
 
 
 @pytest.fixture(scope="session")
-def test_database_url() -> str:
-    return _test_url
+def test_database_url() -> SecretStr:
+    # SecretStr : pytest affiche les arguments d'un test qui échoue ; l'URL
+    # (mot de passe compris) ne doit jamais y figurer.
+    return SecretStr(_test_url)
