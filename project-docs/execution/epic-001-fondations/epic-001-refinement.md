@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T16:09:02Z
-updated: 2026-12-16T20:01:21Z
+updated: 2026-12-16T20:01:42Z
 ---
 
 # Affinage — epic-001-fondations
@@ -36,8 +36,8 @@ US-014 peut avancer en même temps que US-012 et US-013, avec une autre personne
 | E1-4 | Sous Windows, Git convertit les fins de ligne en CRLF ; un script shell en CRLF échoue dans un conteneur Linux | US-012 ajoute un `.gitattributes` qui garde les scripts et Dockerfiles en LF | Traité |
 | E1-5 | `pip-audit` ne filtre pas par gravité | Toute vulnérabilité connue bloque la PR ; une exception se fait par identifiant, avec sa raison écrite | À traiter |
 | E1-6 | L'agent `dev` n'a pas le droit de modifier les Dockerfiles ni Compose | Ils sont confiés à `infra`, même dans `backend/` et `frontend/` | Pris en compte |
-| E1-7 | Une route (`api`) peut appeler la `dal` sans passer par la `bll`, où vivent les autorisations. Les documents ne tranchent pas et le test d'architecture l'accepte | L'équipe décide avant epic-003 ; si c'est interdit, décider aussi où s'ouvre la session de base. La règle ira dans `SOLUTION_DESIGN.md` | À décider |
-| E1-8 | Base figée, une soixantaine d'appelants en boucle sur `/health` ralentissent les autres routes synchrones d'environ 2 s | Limiter le débit dans Nginx avant toute exposition publique (epic-002) | À traiter |
+| E1-9 | Une route (`api`) peut appeler la `dal` sans passer par la `bll`, où vivent les autorisations. Les documents ne tranchent pas et le test d'architecture l'accepte | L'équipe décide avant epic-003 ; si c'est interdit, décider aussi où s'ouvre la session de base. La règle ira dans `SOLUTION_DESIGN.md` | À décider |
+| E1-10 | Base figée, une soixantaine d'appelants en boucle sur `/health` ralentissent les autres routes synchrones d'environ 2 s | Limiter le débit dans Nginx avant toute exposition publique (epic-002) | À traiter |
 
 ## Décisions prises le 2026-12-16
 
