@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-16T17:33:51Z
+updated: 2026-12-21T14:04:56Z
 ---
 
 # Cafeteria Orchestra Kit
@@ -95,6 +95,8 @@ Pour le projet Cafétéria Fédérée, le cahier des charges Opérations cible *
 ## Pourquoi l'orchestrateur est la session principale, et pas un agent de plus
 
 Dans Claude Code, **un sous-agent ne peut pas lancer d'autres sous-agents**. L'orchestrateur doit donc être la conversation principale : c'est elle qui lit l'état du projet, découpe le travail, délègue à `dev`, `pipeline`, `infra`, `secu`, `reviewer`, et recolle les résultats. Le skill `orchestrer` lui donne sa procédure.
+
+Ouvrez d'abord le terminal ou VS Code **dans le dossier du dépôt, celui qui contient `.claude/`**. Depuis le dossier parent, `/orchestrer` et les agents ne sont pas chargés. Prenez une session neuve par story : c'est la première économie de tokens (`ORCHESTRATION.md` §4 ter).
 
 Deux façons de démarrer une session d'orchestration :
 

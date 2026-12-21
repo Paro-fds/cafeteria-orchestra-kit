@@ -2,7 +2,7 @@
 name: scaffold-frontend-app
 description: Générer la structure d'un nouveau frontend React + TypeScript + Vite en Feature-Sliced Design, avec Tailwind, React Router, TanStack Query, Zustand, Steiger et Vitest câblés. À utiliser une fois que les documents du projet existent et qu'il est temps de poser la véritable arborescence du frontend. Le pendant de scaffold-backend-service. Scaffold a React + TypeScript + Vite frontend on Feature-Sliced Design.
 created: 2026-09-16T20:15:00Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-21T14:04:56Z
 ---
 
 # Compétence : générer la structure d'une application frontend
@@ -86,9 +86,28 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
-    environment: 'jsdom',
     globals: true,
     setupFiles: './src/shared/config/test-setup.ts',
+    // `pure/` tourne sans DOM ; `rendered/` tourne dans jsdom.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'pure',
+          environment: 'node',
+          include: ['tests/pure/**/*.test.{ts,tsx}'],
+          setupFiles: [],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'rendered',
+          environment: 'jsdom',
+          include: ['tests/rendered/**/*.test.{ts,tsx}'],
+        },
+      },
+    ],
   },
 })
 ```
@@ -231,22 +250,32 @@ Un test dans `tests/pure/` qui importe React est un bogue dans le test, et une r
 ```ts
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 
-// `pure/` et `rendered/` se séparent sur un seul fait : est-ce que le test
-// rend quelque chose ? C'est vérifiable, donc c'est vérifié - sinon les
-// dossiers deviennent une habitude de classement que personne n'applique, et
-// un test mal classé rend le découpage insignifiant, en silence.
-//
-// Deux détails sont porteurs. Le répertoire vient de `import.meta.url`, et non
-// de `process.cwd()`, pour que le test ne dépende pas de l'endroit d'où vitest
-// a été lancé. Et ce fichier s'exclut lui-même : ses propres assertions
-// contiennent précisément les chaînes qu'il interdit, donc un fichier qui se
-// surveille lui-même échoue toujours.
+// `pure/` et `rendered/` se séparent sur un fait vérifiable : le test
+// rend-il quelque chose ? Les tests de `pure/` tournent dans l'environnement
+// Vitest `node` (voir vite.config.ts), donc tout accès au DOM échoue ; ce
+// fichier vérifie en plus les imports, y compris dans les sous-dossiers.
+// Il s'exclut lui-même : ses motifs contiennent les chaînes qu'il interdit.
+// Le dossier vient de `import.meta.url`, pas de `process.cwd()`.
 const HERE = dirname(fileURLToPath(import.meta.url))
-const FILES = readdirSync(HERE).filter(
-  (f) => /\.test\.tsx?$/.test(f) && f !== 'no-dom.test.ts',
-)
+const SELF = 'no-dom.test.ts'
+
+function listTests(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) return listTests(path)
+    return /\.test\.tsx?$/.test(entry.name) && relative(HERE, path) !== SELF
+      ? [relative(HERE, path)]
+      : []
+  })
+}
+
+const FILES = listTests(HERE)
+
+// react, react/..., react-dom, react-dom/..., @testing-library/..., entre
+// guillemets simples ou doubles ou accents graves.
+const FORBIDDEN = /['"`](react(-dom)?(\/[^'"`]*)?|@testing-library\/[^'"`]*)['"`]/
 
 describe('les tests de pure/ ne touchent aucun DOM', () => {
   it('trouve les fichiers qu\'il doit surveiller', () => {
@@ -255,14 +284,12 @@ describe('les tests de pure/ ne touchent aucun DOM', () => {
 
   it.each(FILES)('%s n\'importe aucune bibliothèque de rendu', (file) => {
     const source = readFileSync(join(HERE, file), 'utf-8')
-    expect(source).not.toContain('@testing-library')
-    expect(source).not.toContain('from "react"')
-    expect(source).not.toContain("from 'react'")
+    expect(source).not.toMatch(FORBIDDEN)
   })
 })
 ```
 
-Prouvez celui-ci aussi : ajoutez un import de React dans l'autre test de `pure/`, regardez-le échouer, retirez-le.
+Prouvez celui-ci aussi : ajoutez un import de React dans l'autre test de `pure/`, regardez-le échouer, retirez-le. Recommencez avec un fichier `.test.tsx` placé dans un sous-dossier de `pure/` : il doit être exécuté et échouer aussi.
 
 **Étape 9 — Vérifier que ça démarre.** Ne supposez pas que la structure générée est correcte — prouvez-le :
 
@@ -285,6 +312,8 @@ Versions auxquelles elle a été observée fonctionnelle : `create-vite@9.2.1`, 
 Ce que cette exécution a changé : la référence `vitest/config` de l'étape 4, la liste de suppressions de l'étape 5 et sa note sur `main.tsx`, et les deux nouvelles sous-sections de l'étape 8. Les étapes 2, 3, 6, 7 et 9 n'ont eu besoin d'aucune correction — **l'affirmation de l'étape 7 selon laquelle Steiger signale `fsd/forbidden-imports` sur un import `shared → pages` a été vue être exactement vraie**, et `fsd/insignificant-slice` ne se déclenche *pas* sur une structure fraîchement générée, parce que l'étape 5 ne crée aucun `widgets/`, `features/` ni `entities/` sur quoi il pourrait se déclencher.
 
 **Traitez la liste de versions comme la chose la plus susceptible d'être obsolète.** Quatre des cinq défauts trouvés par cette exécution venaient d'un outil qui avait bougé, et non d'une étape qui était fausse.
+
+**Modifié le 2026-12-21, sans nouvelle exécution complète :** la configuration des tests (étape 4) et `no-dom.test.ts` (étape 8) viennent du `frontend/` d'US-014, où ils ont été exécutés. L'ancien modèle laissait passer `react-dom`, l'accès au DOM et les sous-dossiers.
 
 ## Les deux erreurs que cette compétence existe pour empêcher
 
