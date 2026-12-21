@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    // `node` est nécessaire : sans lui, `readdirSync` renvoie `any` et l'erreur
+    // qui apparaît est trompeuse. `vitest/globals` type describe/it/expect.
+    "types": ["node", "vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"]
+  },
+  "include": ["tests"]
+}
