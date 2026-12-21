@@ -26,6 +26,8 @@ updated: 2026-12-16T19:11:48Z
 | US-012 | Base PostgreSQL locale | ✅ Terminé | [US-012.md](epic-001-fondations/US-012.md) |
 | US-013 | Structure du backend | 🔲 À faire | [US-013.md](epic-001-fondations/US-013.md) |
 | US-014 | Structure du frontend | 🟡 En cours (PR à ouvrir) | [US-014.md](epic-001-fondations/US-014.md) |
+| US-013 | Structure du backend | 🟡 En cours — prêt, PR à ouvrir | [US-013.md](epic-001-fondations/US-013.md) |
+| US-014 | Structure du frontend | 🔲 À faire | [US-014.md](epic-001-fondations/US-014.md) |
 | US-015 | Lancer toute l'application | 🔲 À faire | [US-015.md](epic-001-fondations/US-015.md) |
 | US-016 | Intégration continue | 🔲 À faire | [US-016.md](epic-001-fondations/US-016.md) |
 
