@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T16:15:16Z
+updated: 2026-12-16T19:11:48Z
 ---
 
 # EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
@@ -19,12 +19,14 @@ updated: 2026-12-16T16:15:16Z
 ## epic-001-fondations
 
 **Workstreams :** WS-06 Qualité & Intégration continue, WS-07 Environnements & Déploiement
-**Statut :** 🔲 Pas démarré — affinage confirmé : [epic-001-refinement.md](epic-001-fondations/epic-001-refinement.md)
+**Statut :** 🟡 En cours — affinage confirmé : [epic-001-refinement.md](epic-001-fondations/epic-001-refinement.md)
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-012 | Base PostgreSQL locale | 🔲 À faire | [US-012.md](epic-001-fondations/US-012.md) |
+| US-012 | Base PostgreSQL locale | ✅ Terminé | [US-012.md](epic-001-fondations/US-012.md) |
 | US-013 | Structure du backend | 🔲 À faire | [US-013.md](epic-001-fondations/US-013.md) |
+| US-014 | Structure du frontend | 🟡 En cours (PR à ouvrir) | [US-014.md](epic-001-fondations/US-014.md) |
+| US-013 | Structure du backend | 🟡 En cours — prêt, PR à ouvrir | [US-013.md](epic-001-fondations/US-013.md) |
 | US-014 | Structure du frontend | 🔲 À faire | [US-014.md](epic-001-fondations/US-014.md) |
 | US-015 | Lancer toute l'application | 🔲 À faire | [US-015.md](epic-001-fondations/US-015.md) |
 | US-016 | Intégration continue | 🔲 À faire | [US-016.md](epic-001-fondations/US-016.md) |

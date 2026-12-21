@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-16T17:33:51Z
 ---
 
 # Cafeteria Orchestra Kit
@@ -15,6 +15,29 @@ Une **surcouche** au `project-init-kit` du cours de Génie Logiciel : elle ajout
 **L'agent écrit, le pipeline vérifie, l'humain décide.**
 
 Aucun agent ne doit recevoir de secret de production, déployer en production ou fusionner une PR. Les permissions de l'outil et les protections GitHub doivent réellement imposer ces limites ; une consigne écrite seule ne les garantit pas.
+
+## Démarrer PostgreSQL en local
+
+Prérequis : Docker Desktop démarré et Docker Compose disponible.
+
+1. Copiez `.env.example` vers `.env`, puis remplacez `POSTGRES_PASSWORD` par un mot de passe local :
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Démarrez PostgreSQL 16 :
+
+   ```sh
+   docker compose up -d db
+   ```
+
+3. Vérifiez l'état :
+
+   ```sh
+   docker compose ps
+   ```
+
+Le port `5432` est publié uniquement sur `127.0.0.1`. Le volume nommé `postgres_data` conserve les données quand vous arrêtez la pile avec `docker compose down` ; ne lui ajoutez pas `-v` si vous souhaitez les garder. La base `cafeteria_test` est créée lors de la première initialisation du volume. Pour la recréer après une modification de la configuration initiale, suivez une procédure de réinitialisation approuvée plutôt que de supprimer le volume de données.
 
 ## L'installer — après le project-init-kit
 
