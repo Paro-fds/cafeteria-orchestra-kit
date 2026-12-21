@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-21T14:04:56Z
+updated: 2026-12-21T14:20:18Z
 ---
 
 # Cafeteria Orchestra Kit
@@ -110,6 +110,6 @@ Avec un autre outil (Codex, Cursor, Copilot…), adaptez les rôles et la boucle
 ## Ordre de lecture
 
 1. `project-docs/PRD.md` — les besoins et règles produit.
-2. `project-docs/ORCHESTRATION.md` — les parcours léger et complet.
+2. `project-docs/ORCHESTRATION.md` — les parcours léger, standard et complet.
 3. `project-docs/PIPELINE.md` et `DEPLOYMENT_ARCHITECTURE.md` — cible proposée et décisions à confirmer.
 4. `.claude/skills/orchestrer/SKILL.md` — la boucle, étape par étape.

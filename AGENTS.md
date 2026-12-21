@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-21T14:04:56Z
+updated: 2026-12-21T14:20:10Z
 ---
 
 # AGENTS.md — Cafétéria Fédérée
@@ -64,7 +64,7 @@ Une revue ou un journal raconte ; la règle qui en sort va dans le document qui 
 
 - La session principale orchestre et ne code pas. Elle délègue à `dev`, `pipeline`, `infra` (écriture), `secu` et `reviewer` (lecture seule).
 - Toute délégation est un BRIEF écrit ; tout retour contient une PREUVE (commande et sortie).
-- Le parcours, léger ou complet, dépend du risque (§4 bis).
+- Prendre le parcours le moins cher qui couvre le risque : léger, standard ou complet (§4 bis).
 - **Budget : 6 passages d'agents par story.** Au-delà, demander à l'humain (§4 ter).
 - Réservés aux humains : décision produit, fusion par un pair, mise en production, changement d'infrastructure réelle.
 - N'inventer aucun seuil de qualité. Une étape de pipeline suit le skill `pipeline-stage` ; un changement d'infra suit `infra-change`.

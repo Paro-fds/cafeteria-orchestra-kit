@@ -1,8 +1,8 @@
 ---
 name: orchestrer
-description: Boucle d'orchestration multi-agents de la Cafétéria Fédérée, avec parcours léger ou complet selon le risque. La session principale qualifie le travail, délègue si utile, vérifie les preuves, prépare une PR et consigne les décisions. À utiliser pour /orchestrer une US ou une tâche Ops/documentation.
+description: Boucle d'orchestration multi-agents de la Cafétéria Fédérée, avec parcours léger, standard ou complet selon le risque. La session principale qualifie le travail, délègue si utile, vérifie les preuves, prépare une PR et consigne les décisions. À utiliser pour /orchestrer une US ou une tâche Ops/documentation.
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-21T14:04:56Z
+updated: 2026-12-21T14:20:10Z
 ---
 
 # Skill Orchestrer
@@ -24,7 +24,7 @@ Argument : `US-NNN` ou description courte de tâche (optionnel). Sans argument, 
 - Sans argument : propose la prochaine US d'après `PLAN.md` ou demande à l'humain la tâche souhaitée ; n'infère pas une priorité produit.
 - Si le travail est une US, vérifie son affinage (*Refine*, skill `user-story`). Tranche les questions métier avec l'humain avant de déléguer.
 
-Choisis le parcours selon §4 bis d'`ORCHESTRATION.md` : léger pour un changement local sans impact métier, sécurité, données, API, CI ou infra ; complet si l'un de ces risques est présent. Si le changement touche plusieurs domaines, utilise le parcours complet. Si le risque est incertain, pose une question à l'humain ; sans réponse, parcours complet.
+Choisis le parcours **le moins cher qui couvre le risque** (§4 bis d'`ORCHESTRATION.md`) : léger pour un changement local ; standard pour une story applicative ordinaire ; complet pour les accès, les données sensibles, le schéma, les dépendances, la CI ou l'infra. Si le risque est incertain, pose une question à l'humain ; sans réponse, parcours complet.
 
 ## Étape 2 — Plan de délégation
 
@@ -38,6 +38,7 @@ Choisis le parcours selon §4 bis d'`ORCHESTRATION.md` : léger pour un changeme
 - Par défaut, lance les agents qui **modifient** des fichiers (`dev`, `pipeline`, `infra`) **l'un après l'autre** si leurs périmètres se recoupent ou s'il existe une dépendance.
 - **Essaim (phase 03 d'`ORCHESTRATION.md` §5 bis, seulement après le squelette déployé de la phase 02)** : plusieurs workers `dev` en parallèle sont permis seulement si les contrats sont figés et commités, si leurs répertoires sont disjoints et si chacun a sa branche et son worktree. Une condition manque → séquentiel. Jamais d'essaim pour `infra` ou `pipeline`.
 - Dans le parcours complet, lance les vérificateurs nécessaires **une seule fois**, après les écritures et après tes propres contrôles de l'étape 4 : `secu` pour sécurité/dépendances/CI/infra/authentification ; `reviewer` pour critères fonctionnels, données, API ou architecture. Ils peuvent travailler en parallèle s'ils lisent le même diff.
+- Dans le parcours standard, lance `reviewer` seul, avec le modèle `sonnet`. Si un risque du parcours complet apparaît, passe au parcours complet.
 - Dans le parcours léger, n'impose pas les deux audits : vérifie le changement ciblé et demande une revue proportionnée au risque.
 - Passe à chaque agent son brief complet : il ne voit pas cette conversation.
 
@@ -64,7 +65,7 @@ Pour chaque retour, dans cet ordre :
 ## Étape 6 — Consigner (jamais sautée)
 
 - Mets à jour le statut de la US et ses notes uniquement si ces fichiers font partie du dépôt et si le changement est autorisé par le brief ; sinon, prépare la mise à jour proposée.
-- Écris l'entrée de journal `project-docs/orchestration-log/NNN-US-NNN.md` (gabarit dans le README du dossier) pour le parcours complet, avec le nombre de passages. Pour le parcours léger, note la session seulement si elle a requis une délégation, une décision ou a révélé un apprentissage utile.
+- Écris l'entrée de journal `project-docs/orchestration-log/NNN-US-NNN.md` (gabarit dans le README du dossier) pour les parcours standard (entrée courte) et complet, avec les passages, les tokens s'ils sont affichés et les bloquants trouvés. Pour le parcours léger, note la session seulement si elle a requis une délégation, une décision ou a révélé un apprentissage utile.
 - Un agent s'est trompé d'une façon qui reviendra ? Propose la règle à ajouter dans son fichier `.claude/agents/<agent>.md` ou dans `ORCHESTRATION.md` §6, et le récit dans `reviews/`. L'humain valide.
 
 ## Ce que tu ne fais jamais

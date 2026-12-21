@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-21T14:04:56Z
+updated: 2026-12-21T14:20:10Z
 ---
 
 # ORCHESTRATION.md — Cafétéria Fédérée
@@ -143,16 +143,17 @@ Commandes de preuve, à lancer depuis le dossier indiqué. Celles de `backend/` 
 
 `pip-audit`, Gitleaks et les autres contrôles de la CI arrivent avec US-016. Ne pas les présenter comme exécutés avant.
 
-## 4 bis. Deux parcours selon le risque
+## 4 bis. Trois parcours selon le risque
 
 L'orchestration doit rester proportionnée à la tâche.
 
 | Parcours | Pour quels changements | Coordination et vérification |
 |---|---|---|
 | **Léger** | Documentation locale, correction de libellé, petit ajustement sans effet sur règles métier, API, schéma, authentification, dépendances, CI/CD ou infrastructure | Brief court si délégation ; un seul agent d'écriture ; vérification ciblée du diff et de la preuve ; revue complète et journal seulement si un risque apparaît |
-| **Complet** | Nouvelle US ou règle métier, API/schéma/migration, accès multi-cafétéria, authentification, dépendance, pipeline, déploiement, sauvegarde, sécurité ou changement transversal | Brief structuré ; séquencement selon dépendances ; vérifications `reviewer` et/ou `secu` selon le sujet ; preuve de pipeline ; entrée de journal |
+| **Standard** | Story ou changement applicatif ordinaire : écran, route de lecture ou règle simple, sans aucun des sujets du parcours complet | Brief structuré ; un agent d'écriture, puis `reviewer` seul, sur le modèle `sonnet` ; entrée de journal courte |
+| **Complet** | Règle métier sensible (commande, stock, capacité), schéma/migration, contrat d'API modifié, accès multi-cafétéria, authentification, dépendance, pipeline, déploiement, sauvegarde, sécurité ou changement transversal | Brief structuré ; séquencement selon dépendances ; vérifications `reviewer` et/ou `secu` selon le sujet ; preuve de pipeline ; entrée de journal |
 
-Règle de décision : si une tâche touche à la confidentialité, aux données, aux permissions, à la production ou à plusieurs domaines, parcours complet. En cas d'incertitude, poser une question à l'humain ; sans réponse, parcours complet.
+Règle de décision : prendre le parcours le moins cher qui couvre le risque. Si une tâche touche à la confidentialité, au schéma ou à l'écriture de données sensibles, aux permissions, à la production ou à l'infrastructure, parcours complet. En cas d'incertitude, poser une question à l'humain ; sans réponse, parcours complet. Si un risque apparaît en route, passer au parcours complet.
 
 ## 4 ter. Budget de tokens
 
@@ -161,7 +162,19 @@ Chaque agent lancé repart de zéro et relit ses fichiers. Le coût dépend donc
 | Parcours | Passages prévus | Contenu |
 |---|---|---|
 | Léger | 0 à 1 | documentation : l'orchestrateur seul ; code : un agent d'écriture, sans vérificateur |
+| Standard | 2 à 3 | 1 agent d'écriture, `reviewer`, 1 correction groupée si nécessaire |
 | Complet | 3 à 5 | 1 ou 2 agents d'écriture, les vérificateurs concernés, 1 correction groupée, 1 contrôle ciblé si un bloquant a été corrigé |
+
+**Ce qu'on ne supprime jamais pour économiser :**
+
+- un test pour chaque critère d'acceptation ;
+- la preuve, relancée par l'orchestrateur ;
+- `secu` si la story touche aux accès, aux secrets, aux dépendances, à la CI ou à l'infrastructure ;
+- la correction de tout bloquant, puis son contrôle.
+
+**Modèles :** `sonnet` pour écrire et pour la relecture standard ; `opus` pour `reviewer` et `secu` en parcours complet, où une erreur coûte plus cher que la relecture.
+
+**Mesure :** noter dans le journal les passages, les tokens s'ils sont affichés et les bloquants trouvés. Après trois stories, l'équipe ajuste : une relecture qui ne trouve jamais rien est réduite ; un défaut découvert après la fusion renforce le parcours concerné.
 
 **Plafond : 6 passages par story.** Avant le septième, s'arrêter et demander à l'humain : continuer, réduire le périmètre ou reporter les constats restants. Le plafond ne permet jamais de déclarer prête une story qui a un bloquant ouvert.
 
