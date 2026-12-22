@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-16T16:15:16Z
+updated: 2026-12-21T14:20:10Z
 ---
 
 # ORCHESTRATION.md — Cafétéria Fédérée
@@ -8,7 +8,9 @@ updated: 2026-12-16T16:15:16Z
 **Répond à :** Qui fait quoi entre les humains, l'orchestrateur et les agents spécialisés ? Où l'humain doit-il obligatoirement décider ?
 **Dépend de :** `PLAN.md` (quoi construire), `PIPELINE.md` (ce qui vérifie), `PROJECT_WORKFLOW.md` (quel document toucher).
 
-> **Statut : la structure est fournie, les §4 et §6 sont à compléter par l'équipe.**
+> **Statut : en vigueur.** Reste à faire par l'équipe : attribuer les casquettes du §2 bis.
+>
+> **Lecture par section.** Pour lancer une story, les §4 à §5 suffisent.
 
 ---
 
@@ -120,29 +122,71 @@ Un retour sans **preuve** est refusé par l'orchestrateur et la tâche est renvo
 
 ### Preuves attendues pour la Cafétéria Fédérée
 
-Les commandes exactes dépendent du dépôt applicatif et restent à renseigner avant les premières délégations. Les preuves doivent couvrir les contrats des cahiers des charges :
+Les preuves doivent couvrir les contrats des cahiers des charges :
 
 | Domaine | Preuve à joindre au retour |
 |---|---|
 | API / application | tests de la fonctionnalité et vérification des critères de l'US correspondante (US-01 à US-11) |
-| Données | migrations Alembic appliquées sur PostgreSQL et tests d'intégration ; version PostgreSQL à confirmer |
+| Données | migrations Alembic appliquées sur PostgreSQL et tests d'intégration, sur PostgreSQL 16 |
 | Accès | cas étudiant/admin de cafétéria/direction, dont refus d'accès hors portée autorisée |
 | Conteneurs / infra | configuration Compose valide et services attendus ; aucune valeur secrète dans les fichiers suivis |
 | CI/CD | lien du run GitHub Actions, jobs exécutés et résultat ; pour un déploiement, résultat du smoke test `/health` |
 | Exploitation | preuve datée de sauvegarde/restauration ou mesure d'incident si la tâche concerne ces sujets |
 
-Les commandes concrètes (par exemple `pytest`, `docker compose config`, `pip-audit`) ne sont pas encore confirmées par les sources : ne pas les déclarer exécutables tant qu'elles ne correspondent pas au dépôt réel.
+Commandes de preuve, à lancer depuis le dossier indiqué. Celles de `backend/` et `frontend/` existent une fois US-013 et US-014 fusionnées :
 
-## 4 bis. Deux parcours selon le risque
+| Dossier | Commandes |
+|---|---|
+| racine | `docker compose config --quiet`, `docker compose up -d --wait db` |
+| `backend/` | `uv run pytest -q`, `uv run alembic current` |
+| `frontend/` | `npm run build`, `npm run lint`, `npm run lint:arch`, `npm test` |
+
+`pip-audit`, Gitleaks et les autres contrôles de la CI arrivent avec US-016. Ne pas les présenter comme exécutés avant.
+
+## 4 bis. Trois parcours selon le risque
 
 L'orchestration doit rester proportionnée à la tâche.
 
 | Parcours | Pour quels changements | Coordination et vérification |
 |---|---|---|
 | **Léger** | Documentation locale, correction de libellé, petit ajustement sans effet sur règles métier, API, schéma, authentification, dépendances, CI/CD ou infrastructure | Brief court si délégation ; un seul agent d'écriture ; vérification ciblée du diff et de la preuve ; revue complète et journal seulement si un risque apparaît |
-| **Complet** | Nouvelle US ou règle métier, API/schéma/migration, accès multi-cafétéria, authentification, dépendance, pipeline, déploiement, sauvegarde, sécurité ou changement transversal | Brief structuré ; séquencement selon dépendances ; vérifications `reviewer` et/ou `secu` selon le sujet ; preuve de pipeline ; entrée de journal |
+| **Standard** | Story ou changement applicatif ordinaire : écran, route de lecture ou règle simple, sans aucun des sujets du parcours complet | Brief structuré ; un agent d'écriture, puis `reviewer` seul, sur le modèle `sonnet` ; entrée de journal courte |
+| **Complet** | Règle métier sensible (commande, stock, capacité), schéma/migration, contrat d'API modifié, accès multi-cafétéria, authentification, dépendance, pipeline, déploiement, sauvegarde, sécurité ou changement transversal | Brief structuré ; séquencement selon dépendances ; vérifications `reviewer` et/ou `secu` selon le sujet ; preuve de pipeline ; entrée de journal |
 
-Règle de décision : si une tâche touche à la confidentialité, aux données, aux permissions, à la production ou à plusieurs domaines, parcours complet. En cas d'incertitude, parcours complet jusqu'à clarification.
+Règle de décision : prendre le parcours le moins cher qui couvre le risque. Si une tâche touche à la confidentialité, au schéma ou à l'écriture de données sensibles, aux permissions, à la production ou à l'infrastructure, parcours complet. En cas d'incertitude, poser une question à l'humain ; sans réponse, parcours complet. Si un risque apparaît en route, passer au parcours complet.
+
+## 4 ter. Budget de tokens
+
+Chaque agent lancé repart de zéro et relit ses fichiers. Le coût dépend donc surtout du **nombre de passages** et de ce que chacun lit. Un passage est un lancement ou une reprise d'agent ; deux vérificateurs en parallèle comptent pour deux.
+
+| Parcours | Passages prévus | Contenu |
+|---|---|---|
+| Léger | 0 à 1 | documentation : l'orchestrateur seul ; code : un agent d'écriture, sans vérificateur |
+| Standard | 2 à 3 | 1 agent d'écriture, `reviewer`, 1 correction groupée si nécessaire |
+| Complet | 3 à 5 | 1 ou 2 agents d'écriture, les vérificateurs concernés, 1 correction groupée, 1 contrôle ciblé si un bloquant a été corrigé |
+
+**Ce qu'on ne supprime jamais pour économiser :**
+
+- un test pour chaque critère d'acceptation ;
+- la preuve, relancée par l'orchestrateur ;
+- `secu` si la story touche aux accès, aux secrets, aux dépendances, à la CI ou à l'infrastructure ;
+- la correction de tout bloquant, puis son contrôle.
+
+**Modèles :** `sonnet` pour écrire et pour la relecture standard ; `opus` pour `reviewer` et `secu` en parcours complet, où une erreur coûte plus cher que la relecture.
+
+**Mesure :** noter dans le journal les passages, les tokens s'ils sont affichés et les bloquants trouvés. Après trois stories, l'équipe ajuste : une relecture qui ne trouve jamais rien est réduite ; un défaut découvert après la fusion renforce le parcours concerné.
+
+**Plafond : 6 passages par story.** Avant le septième, s'arrêter et demander à l'humain : continuer, réduire le périmètre ou reporter les constats restants. Le plafond ne permet jamais de déclarer prête une story qui a un bloquant ouvert.
+
+1. **Une story par session.** Ouvrir une session neuve (ou `/clear`) pour chaque story : le journal et les fichiers suffisent pour reprendre.
+2. **Le brief évite les recherches.** Il recopie les critères et les décisions utiles, et nomme les sections à lire, pas des documents entiers.
+3. **Les vérificateurs passent une fois**, quand l'orchestrateur a vérifié la preuve et le périmètre du diff.
+4. **Une seule correction groupée.** Réunir tous les constats de `secu`, de `reviewer` et de l'orchestrateur avant de renvoyer le travail.
+5. **Reprendre l'agent qui a écrit le code** (`SendMessage`) pour corriger, au lieu d'en lancer un nouveau.
+6. **Contrôle ciblé.** Seul le vérificateur qui a signalé un bloquant relit, et seulement `git diff <commit déjà relu>..HEAD`. L'orchestrateur contrôle lui-même le reste.
+7. **Les constats non bloquants** sans effet sur les critères vont dans le fichier d'affinage. Ils ne déclenchent pas de passage.
+8. **Des sorties courtes.** Résumé et échecs seulement, jamais un journal complet. Un retour tient en 30 lignes.
+9. **Pas d'essaim par défaut.** Le parallèle fait gagner du temps, pas des tokens.
 
 ## 5. Quand déléguer à qui
 
@@ -202,8 +246,17 @@ Le découpage en phases est un exemple d'organisation, pas une obligation pour c
 
 - Un agent d'écriture par périmètre à la fois lorsque les fichiers se recoupent ou qu'une dépendance existe. La séquence suit les dépendances réelles, pas un ordre fixe par rôle.
 - `reviewer` examine les critères fonctionnels, l'API, les données et l'architecture ; `secu` examine les secrets, dépendances, authentification, CI et infra. Les deux peuvent examiner le même diff en parallèle après les changements.
-- Trois allers-retours constituent un repère d'escalade, pas une limite mécanique. Une décision métier ou d'architecture non résolue revient à l'équipe au lieu de relancer l'agent.
+- Le plafond de passages du §4 ter remplace l'ancien repère de trois allers-retours. Une décision métier ou d'architecture non résolue revient à l'équipe au lieu de relancer l'agent.
 - Le parcours léger ne requiert pas par défaut deux audits, tous les agents ni une entrée de journal complète.
+
+### Règles issues des premières stories
+
+Validées le 2026-12-21.
+
+- **Ouvrir la session dans le dossier du dépôt**, celui qui contient `.claude/`. Depuis le dossier parent, `/orchestrer` et les rôles ne sont pas chargés, et la lecture seule de `secu` et `reviewer` n'est plus imposée par leurs outils (US-013, US-014).
+- **Une revue statique ne suffit pas pour un changement `infra`.** Exécuter les commandes avant de cocher les critères (US-012).
+- **Toute sonde de santé est essayée dans trois cas :** base arrêtée, base figée (`docker pause`) et appels simultanés sur base saine. Le brief de `dev` les demande dès le premier passage (US-013).
+- **Toute story qui ajoute des dépendances prévoit `secu` dès l'affinage** (US-014).
 
 ### Portabilité et garanties réelles
 

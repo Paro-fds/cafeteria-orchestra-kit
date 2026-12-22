@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-21T14:20:10Z
 ---
 
 # orchestration-log/ — le journal des sessions d'orchestration
@@ -23,6 +23,7 @@ updated: <UTC>
 
 **Humain aux commandes :** <prénom>        **PR :** #N        **Pipeline :** vert | rouge → vert
 **Agents mobilisés :** dev, secu, reviewer
+**Parcours :** complet        **Passages d'agents :** 4 sur 6        **Tokens :** <si affichés>        **Bloquants trouvés :** 1
 
 ## Délégations
 
