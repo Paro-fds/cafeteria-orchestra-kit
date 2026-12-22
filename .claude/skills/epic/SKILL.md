@@ -2,7 +2,7 @@
 name: epic
 description: Créer, affiner ou clôturer un Epic de ce projet — le pendant au niveau Epic de la compétence user-story. La création monte un nouvel Epic (dossier, PLAN.md, EPIC_EXECUTION.md, Milestone GitHub, confirmation du Workstream). L'affinage fait le cadrage et l'analyse avant construction sur le lot complet de user stories d'un Epic, avant que celles-ci ne soient créées. La clôture exécute la consolidation complète de fin d'Epic : document de clôture, paire de spécifications fonctionnelle et technique, contrôle d'obsolescence de PRD.md et SOLUTION_DESIGN.md, fermeture du Milestone GitHub. À utiliser dès qu'on demande de démarrer un nouvel Epic, de cadrer ses user stories avant de les créer, ou de clore et terminer un Epic. Create, refine, or close an Epic.
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T14:23:49Z
+updated: 2026-12-21T14:04:56Z
 ---
 
 # Compétence : Epic
@@ -121,7 +121,7 @@ Cadrage au niveau de l'Epic avant que l'une de ses user stories ne soit créée 
 
 1. **Établir le périmètre** : quelle capacité cet Epic livre-t-il, de bout en bout ? Demandez si ce n'est pas déjà clair à partir de la description en une ligne de l'Epic dans `PLAN.md`.
 2. **Résoudre les questions ouvertes bloquantes pour la construction** — les choix techniques (bibliothèques, schéma, protocoles) sans lesquels les user stories de l'Epic ne peuvent pas être écrites. Cherchez les bonnes pratiques externes quand c'est pertinent (énoncez les constats et les sources avant de demander) ; demandez pour ce qui relève d'une préférence propre au projet. Consignez les résolutions dans `SOLUTION_DESIGN.md` (§15 Questions ouvertes, ou §14 sous forme d'ADR si c'est au niveau de l'architecture) ou dans la spécification technique du Workstream, selon celle qui existe déjà.
-3. **Planifier le lot de user stories** : rédigez une liste de user stories (titre + périmètre en une ligne pour chacune) couvrant tout le périmètre de l'Epic, sans encore créer de fichiers de spécification. Identifiez les vraies dépendances entre elles.
+3. **Planifier le lot de user stories** : rédigez une liste de user stories (titre + périmètre en une ligne pour chacune) couvrant tout le périmètre de l'Epic, sans encore créer de fichiers de spécification. Identifiez les vraies dépendances entre elles. Nommez aussi les agents de chaque user story ; toute user story qui ajoute des dépendances logicielles prévoit `secu` (`ORCHESTRATION.md` §5).
 4. **Déterminer l'ordre de construction** : si les dépendances font que l'ordre des identifiants n'est pas l'ordre de construction, établissez la séquence réelle — elle devient la note d'« ordre de construction respectant les dépendances » dans `EPIC_EXECUTION.md` (§3 ci-dessus).
 5. **L'écrire dans `project-docs/execution/epic-NNN-slug/epic-NNN-refinement.md`, puis le rapporter.** Le rapport est destiné au propriétaire du projet, pour qu'il réponde ; le fichier existe pour que les réponses, les constats et les questions ouvertes survivent à une compaction et soient trouvables par une session qui n'était pas là. **Nommez ce fichier depuis la section d'Epic d'`EPIC_EXECUTION.md`**, parce que la section d'ordre de lecture de votre `AGENTS.md` y envoie une session qui reprend, et que rien d'autre ne dira comment il s'appelle.
 
