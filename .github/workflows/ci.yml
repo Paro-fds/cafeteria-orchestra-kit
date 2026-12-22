@@ -1,0 +1,145 @@
+# Intégration continue (US-016). Voir project-docs/PIPELINE.md §2.
+# Les jobs sont indépendants et parallèles ; chacun est une porte à rendre
+# obligatoire dans GitHub (Settings > Rules) par un humain.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+# Lecture seule pour tout le workflow ; aucun job n'a besoin de plus.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_PYTHON: "3.12"
+  GITLEAKS_VERSION: "8.30.1"
+  # SHA-256 de gitleaks_8.30.1_linux_x64.tar.gz (gitleaks_8.30.1_checksums.txt de la release)
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  PIP_AUDIT_VERSION: "2.10.1"
+
+jobs:
+  backend-tests:
+    name: backend-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # PostgreSQL 16 (SOLUTION_DESIGN §5), index multi-architecture postgres:16-alpine épinglé par digest.
+        image: postgres:16-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+        env:
+          # Identifiants jetables d'un conteneur éphémère, sans valeur hors du job.
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: cafeteria_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U ci -d cafeteria_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Le nom de la base doit contenir « test » (backend/tests/support.py).
+      TEST_DATABASE_URL: postgresql+psycopg://ci:ci@127.0.0.1:5432/cafeteria_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Installer les dépendances (lockfile figé)
+        run: uv sync --frozen
+      - name: Tests backend sur PostgreSQL 16
+        run: uv run pytest -q
+
+  frontend-checks:
+    name: frontend-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Contrôle d'architecture (Steiger)
+        run: npm run lint:arch
+      - name: Tests
+        run: npm test
+
+  pip-audit:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Auditer les dépendances verrouillées
+        # Toute vulnérabilité connue bloque : pip-audit ne filtre pas par gravité.
+        # Exception : ajouter « --ignore-vuln <ID> » ci-dessous, avec en commentaire
+        # l'identifiant, la raison et la date de réexamen. Aucune exception à ce jour.
+        run: |
+          uv export --frozen --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+          uvx "pip-audit==${PIP_AUDIT_VERSION}" -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip
+
+  npm-audit:
+    name: npm-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Auditer les dépendances (high et critical bloquent)
+        # npm audit n'a pas d'option d'exception : un avis accepté doit être retiré
+        # par mise à jour, ou la décision tracée dans PIPELINE.md avec l'identifiant GHSA et la raison.
+        run: npm audit --audit-level=high
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tout l'historique
+          persist-credentials: false
+      - name: Installer gitleaks (version figée, somme vérifiée)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+      - name: Scanner l'historique
+        # Exception : fichier .gitleaks.toml (allowlist) avec l'identifiant de règle, la raison, et jamais le secret.
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" git --redact --exit-code 1 --verbose .'

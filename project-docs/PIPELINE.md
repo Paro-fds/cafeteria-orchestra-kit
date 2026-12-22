@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-22T18:45:42Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -33,16 +33,19 @@ Le cahier Opérations prévoit le déploiement automatique vers l'environnement 
 | Étape | Déclencheur proposé | Vérification / sortie | Bloque |
 |---|---|---|---|
 | Build backend et frontend | PR vers `develop` | Images construites sans tag mutable ; identifiant de commit conservé | Étapes suivantes |
-| Tests unitaires | PR vers `develop` | Tests applicatifs (commande exacte à définir avec l'équipe dev) | Fusion |
-| Intégration PostgreSQL | PR vers `develop` | Migrations et requêtes testées sur PostgreSQL, pas SQLite seul | Fusion |
-| Dépendances | PR et build | `pip-audit` ; versions/configuration à figer | Fusion selon politique de sévérité à définir |
-| Secrets | PR et historique | Gitleaks ; configuration de scan de l'historique à préciser | Fusion |
+| Tests backend (job `backend-tests`) | PR vers `develop` et `main` | `uv run pytest -q` sur PostgreSQL 16 (service de job, image épinglée par digest), Python 3.12 | Fusion |
+| Frontend (job `frontend-checks`) | PR vers `develop` et `main` | `npm ci`, `npm run build`, `npm run lint:arch`, `npm test` (Node 22) | Fusion |
+| Dépendances Python (job `pip-audit`) | PR vers `develop` et `main` | `pip-audit` 2.10.1 sur le lockfile exporté ; toute vulnérabilité connue bloque ; exception par `--ignore-vuln <ID>` avec la raison en commentaire | Fusion |
+| Dépendances npm (job `npm-audit`) | PR vers `develop` et `main` | `npm audit --audit-level=high` (high et critical bloquent) | Fusion |
+| Secrets (job `gitleaks`) | PR vers `develop` et `main` | gitleaks 8.30.1 (binaire, SHA-256 vérifié) sur tout l'historique ; exception par `.gitleaks.toml` (règle et raison, jamais le secret) | Fusion |
 | Scan d'image | Image construite | Trivy est proposé par le cahier Ops ; seuil bloquant à définir | Publication/déploiement à définir |
 | Déploiement TEST | Fusion sur `develop` | Déployer l'image construite, puis vérifier `/health` | Promotion si échec |
 | Production | Approbation manuelle après validation | Promouvoir le même artefact, sans rebuild | Aucun déploiement sans approbation |
 | Retour arrière | Échec santé ou décision Ops | Revenir à la version précédente ; mécanisme à concevoir | Exploitation |
 
 Les exigences source demandent que les commits déclenchent le build et les tests, et les exemples CI du cahier Ops couvrent tests, pip-audit et Gitleaks. Les noms des jobs obligatoires, les seuils de qualité, le CRAP, les tests d'architecture et les preuves de portes rouges ne sont pas spécifiés dans les cahiers sources : **à décider avec l'équipe et l'enseignant**.
+
+Implémentation : `.github/workflows/ci.yml` (US-016). Permissions `contents: read` ; actions épinglées par SHA de commit ; `persist-credentials: false`. Les cinq jobs sont parallèles et indépendants. Ils ne sont des **portes** qu'une fois ajoutés par un humain aux *required status checks* (`develop` et `main`) ; sans cela ce sont des rapports. Gitleaks : binaire figé plutôt que `gitleaks-action`, dont la licence est exigée pour les comptes organisation. Aucun seuil de couverture n'est décidé : aucun n'est appliqué. Preuves de porte rouge/verte (US-016) : liens de runs à ajouter ici après les PR de test.
 
 ## 3. Artefacts et promotion
 
@@ -70,7 +73,7 @@ Les deux environnements doivent avoir des configurations et bases de données s�
 
 ## 6. Éléments à trancher avant d'écrire les workflows définitifs
 
-1. Version exacte de PostgreSQL en CI (le cahier Ops donne `postgres:16-alpine` pour Compose ; le cahier Dev ne fixe pas de version).
+1. ~~Version de PostgreSQL en CI~~ : décidée, PostgreSQL 16 (`postgres:16-alpine`, digest épinglé dans `ci.yml`) ; le digest est à renouveler lors d'une mise à jour d'image.
 2. Registre, runner, noms des workflows/jobs, branch protections, approbateurs et droits minimaux des workflows.
 3. Seuils de tests/couverture/qualité, politiques de vulnérabilités et modalités de preuve des contrôles.
 4. Images finales frontend/backend et promotion immuable entre environnements.
