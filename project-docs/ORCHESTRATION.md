@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-21T14:20:10Z
+updated: 2026-12-22T18:11:11Z
 ---
 
 # ORCHESTRATION.md — Cafétéria Fédérée
@@ -174,7 +174,7 @@ Chaque agent lancé repart de zéro et relit ses fichiers. Le coût dépend donc
 
 **Modèles :** `sonnet` pour écrire et pour la relecture standard ; `opus` pour `reviewer` et `secu` en parcours complet, où une erreur coûte plus cher que la relecture.
 
-**Mesure :** noter dans le journal les passages, les tokens s'ils sont affichés et les bloquants trouvés. Après trois stories, l'équipe ajuste : une relecture qui ne trouve jamais rien est réduite ; un défaut découvert après la fusion renforce le parcours concerné.
+**Mesure :** noter dans le journal les passages, les tokens et les bloquants trouvés. Les tokens se comptent dans les transcripts Claude Code (champ `usage` de chaque réponse, session principale et sous-agents), orchestrateur compris : sur US-015, il pesait 82 % des 4,8 M, et les chiffres affichés par agent n'en donnaient qu'une partie. Après trois stories, l'équipe ajuste : une relecture qui ne trouve jamais rien est réduite ; un défaut découvert après la fusion renforce le parcours concerné.
 
 **Plafond : 6 passages par story.** Avant le septième, s'arrêter et demander à l'humain : continuer, réduire le périmètre ou reporter les constats restants. Le plafond ne permet jamais de déclarer prête une story qui a un bloquant ouvert.
 
@@ -187,6 +187,13 @@ Chaque agent lancé repart de zéro et relit ses fichiers. Le coût dépend donc
 7. **Les constats non bloquants** sans effet sur les critères vont dans le fichier d'affinage. Ils ne déclenchent pas de passage.
 8. **Des sorties courtes.** Résumé et échecs seulement, jamais un journal complet. Un retour tient en 30 lignes.
 9. **Pas d'essaim par défaut.** Le parallèle fait gagner du temps, pas des tokens.
+
+Ce que coûte l'orchestrateur, c'est le nombre de tours multiplié par la taille de son contexte, relu à chaque tour (US-015 : 42 tours, de 47 k à 124 k tokens). Les règles suivantes visent ces deux facteurs.
+
+10. **Un contexte de départ léger.** Les connecteurs sans usage pour l'orchestration (documents, Drive, messagerie, agenda) restent désactivés dans les sessions de ce projet : sur US-015, l'orchestrateur partait de 47 k tokens contre 12 à 14 k pour un agent, et ces connecteurs expliquent l'essentiel de l'écart, payé à chaque tour. Le gain est à mesurer sur la story suivante.
+11. **Une commande par étape de vérification.** État, diff et preuves d'un retour sont lus en une seule commande groupée, filtrée sur le résumé et les échecs ; pas de `git status`, `git diff` ou `git add` fichier par fichier. Visée : 25 tours par story au plus.
+12. **L'orchestrateur ne lit pas le code pour l'agent.** Le brief nomme les fichiers et les sections à lire ; l'agent les lit. L'orchestrateur lit le diff et les preuves, pas le code existant.
+13. **Les preuves déjà relancées vont aux vérificateurs.** Le brief de `secu` et de `reviewer` recopie, critère par critère, la preuve que l'orchestrateur a obtenue. Sans elle, un critère prouvé revient « non vérifié » et provoque une relance (US-015, critère 5).
 
 ## 5. Quand déléguer à qui
 
