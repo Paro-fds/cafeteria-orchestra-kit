@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-21T14:20:18Z
+updated: 2026-12-22T15:14:08Z
 ---
 
 # Cafeteria Orchestra Kit
@@ -16,28 +16,32 @@ Une **surcouche** au `project-init-kit` du cours de Génie Logiciel : elle ajout
 
 Aucun agent ne doit recevoir de secret de production, déployer en production ou fusionner une PR. Les permissions de l'outil et les protections GitHub doivent réellement imposer ces limites ; une consigne écrite seule ne les garantit pas.
 
-## Démarrer PostgreSQL en local
+## Démarrer l'application en local
 
-Prérequis : Docker Desktop démarré et Docker Compose disponible.
+Prérequis : Docker Desktop démarré et Docker Compose disponible. Cette pile sert au **développement local** uniquement.
 
 1. Copiez `.env.example` vers `.env`, puis remplacez `POSTGRES_PASSWORD` par un mot de passe local :
 
    ```powershell
    Copy-Item .env.example .env
    ```
-2. Démarrez PostgreSQL 16 :
+2. Démarrez PostgreSQL, le backend et le frontend (le backend attend que la base soit prête) :
 
    ```sh
-   docker compose up -d db
+   docker compose up
    ```
 
-3. Vérifiez l'état :
+3. Ouvrez les adresses locales :
+   - frontend : `http://127.0.0.1:5173` (il relaie `/api` et `/health` vers le backend) ;
+   - backend : `http://127.0.0.1:8000` (par exemple `/health`) ;
+   - PostgreSQL : `127.0.0.1:5432`.
+4. Arrêtez avec `Ctrl+C`, ou `docker compose down` si les services tournent en arrière-plan.
 
-   ```sh
-   docker compose ps
-   ```
+Les trois ports sont publiés uniquement sur `127.0.0.1` ; `BACKEND_PORT`, `FRONTEND_PORT` et `POSTGRES_PORT` les modifient côté poste. Le code de `backend/` et de `frontend/` est monté dans les conteneurs : une modification est prise en compte sans reconstruire les images (rechargement uvicorn et Vite, avec scrutation des fichiers pour Docker Desktop). Reconstruisez avec `docker compose up --build` après un changement de `pyproject.toml`/`uv.lock` ou de `package.json`/`package-lock.json` ; pour le frontend, supprimez aussi le volume `frontend_node_modules` (`docker compose down` puis `docker volume rm <projet>_frontend_node_modules`), sans toucher à `postgres_data`.
 
-Le port `5432` est publié uniquement sur `127.0.0.1`. Le volume nommé `postgres_data` conserve les données quand vous arrêtez la pile avec `docker compose down` ; ne lui ajoutez pas `-v` si vous souhaitez les garder. La base `cafeteria_test` est créée lors de la première initialisation du volume. Pour la recréer après une modification de la configuration initiale, suivez une procédure de réinitialisation approuvée plutôt que de supprimer le volume de données.
+Si le mot de passe contient des caractères spéciaux (`@`, `:`, `/`, `%`…), il apparaît tel quel dans `DATABASE_URL` et la connexion échoue : préférez un mot de passe alphanumérique.
+
+Le volume nommé `postgres_data` conserve les données quand vous arrêtez la pile avec `docker compose down` ; ne lui ajoutez pas `-v` si vous souhaitez les garder (`-v` supprime les données). La base `cafeteria_test` est créée lors de la première initialisation du volume. Pour la recréer après une modification de la configuration initiale, suivez une procédure de réinitialisation approuvée plutôt que de supprimer le volume de données.
 
 ## L'installer — après le project-init-kit
 
