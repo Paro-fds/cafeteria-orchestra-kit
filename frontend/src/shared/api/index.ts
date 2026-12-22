@@ -12,3 +12,5 @@ export async function apiGet<T>(path: string): Promise<T> {
   }
   return (await response.json()) as T
 }
+
+export { checkHealth, HEALTH_PATH, HEALTH_TIMEOUT_MS } from './health'
