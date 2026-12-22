@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-22T18:45:42Z
+updated: 2026-12-22T18:51:10Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -34,9 +34,9 @@ Le cahier Opérations prévoit le déploiement automatique vers l'environnement 
 |---|---|---|---|
 | Build backend et frontend | PR vers `develop` | Images construites sans tag mutable ; identifiant de commit conservé | Étapes suivantes |
 | Tests backend (job `backend-tests`) | PR vers `develop` et `main` | `uv run pytest -q` sur PostgreSQL 16 (service de job, image épinglée par digest), Python 3.12 | Fusion |
-| Frontend (job `frontend-checks`) | PR vers `develop` et `main` | `npm ci`, `npm run build`, `npm run lint:arch`, `npm test` (Node 22) | Fusion |
-| Dépendances Python (job `pip-audit`) | PR vers `develop` et `main` | `pip-audit` 2.10.1 sur le lockfile exporté ; toute vulnérabilité connue bloque ; exception par `--ignore-vuln <ID>` avec la raison en commentaire | Fusion |
-| Dépendances npm (job `npm-audit`) | PR vers `develop` et `main` | `npm audit --audit-level=high` (high et critical bloquent) | Fusion |
+| Frontend (job `frontend-checks`) | PR vers `develop` et `main` | `npm ci --ignore-scripts`, `npm run build`, `npm run lint`, `npm run lint:arch`, `npm test` (Node 22) | Fusion |
+| Dépendances Python (job `pip-audit`) | PR vers `develop` et `main` | `pip-audit` 2.10.1 sur le lockfile exporté ; toute vulnérabilité connue bloque ; exception par `--ignore-vuln <ID>` avec la raison en commentaire ; les dépendances transitives de pip-audit ne sont pas figées (risque faible accepté) | Fusion |
+| Dépendances npm (job `npm-audit`) | PR vers `develop` et `main` | `npm audit --audit-level=high` (high et critical bloquent) ; exceptions : retrait par mise à jour de la dépendance ; à défaut, l'avis accepté (identifiant GHSA, raison, date) est noté ici, et modifier la porte (seuil ou commande) passe par un ADR | Fusion |
 | Secrets (job `gitleaks`) | PR vers `develop` et `main` | gitleaks 8.30.1 (binaire, SHA-256 vérifié) sur tout l'historique ; exception par `.gitleaks.toml` (règle et raison, jamais le secret) | Fusion |
 | Scan d'image | Image construite | Trivy est proposé par le cahier Ops ; seuil bloquant à définir | Publication/déploiement à définir |
 | Déploiement TEST | Fusion sur `develop` | Déployer l'image construite, puis vérifier `/health` | Promotion si échec |
@@ -74,8 +74,8 @@ Les deux environnements doivent avoir des configurations et bases de données s�
 ## 6. Éléments à trancher avant d'écrire les workflows définitifs
 
 1. ~~Version de PostgreSQL en CI~~ : décidée, PostgreSQL 16 (`postgres:16-alpine`, digest épinglé dans `ci.yml`) ; le digest est à renouveler lors d'une mise à jour d'image.
-2. Registre, runner, noms des workflows/jobs, branch protections, approbateurs et droits minimaux des workflows.
-3. Seuils de tests/couverture/qualité, politiques de vulnérabilités et modalités de preuve des contrôles.
+2. Registre, runner, branch protections et approbateurs (humain) : à décider. Tranchés par US-016 : noms des jobs de CI (`backend-tests`, `frontend-checks`, `pip-audit`, `npm-audit`, `gitleaks`) et droits `contents: read`.
+3. Seuils de couverture/qualité et modalités de preuve des contrôles : à décider. Tranché par US-016 : politique de vulnérabilités (pip-audit toute vulnérabilité, `npm audit --audit-level=high`, Gitleaks sur tout l'historique).
 4. Images finales frontend/backend et promotion immuable entre environnements.
 5. Déploiement Compose, rollback réel et stratégie de migration/rétrocompatibilité de la base.
 
