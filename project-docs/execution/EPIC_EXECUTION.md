@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-21T18:28:40Z
+updated: 2026-12-22T18:00:42Z
 ---
 
 # EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
@@ -26,7 +26,7 @@ updated: 2026-12-21T18:28:40Z
 | US-012 | Base PostgreSQL locale | ✅ Terminé | [US-012.md](epic-001-fondations/US-012.md) |
 | US-013 | Structure du backend | 🟡 En cours — PR fusionnée, à valider par l'équipe | [US-013.md](epic-001-fondations/US-013.md) |
 | US-014 | Structure du frontend | 🟡 En cours — PR fusionnée, à valider par l'équipe | [US-014.md](epic-001-fondations/US-014.md) |
-| US-015 | Lancer toute l'application | 🔲 À faire | [US-015.md](epic-001-fondations/US-015.md) |
+| US-015 | Lancer toute l'application | 🟡 En cours — PR à ouvrir, à valider par l'équipe | [US-015.md](epic-001-fondations/US-015.md) |
 | US-016 | Intégration continue | 🔲 À faire | [US-016.md](epic-001-fondations/US-016.md) |
 
 ---
