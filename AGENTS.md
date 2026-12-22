@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-21T14:20:10Z
+updated: 2026-12-22T14:46:36Z
 ---
 
 # AGENTS.md — Cafétéria Fédérée
@@ -15,7 +15,7 @@ Plateforme commune aux cafétérias de l'Université d'État d'Haïti : les étu
 
 | Chemin | Contenu |
 |---|---|
-| `backend/`, `frontend/` | l'application ; créés par US-013 et US-014, absents tant que leurs PR ne sont pas fusionnées |
+| `backend/`, `frontend/` | l'application : API FastAPI et interface React (US-013, US-014) |
 | `infra/`, `docker-compose.yml` | conteneurs et scripts de base de données |
 | `project-docs/` | documents de référence |
 | `project-docs/execution/` | suivi : `EPIC_EXECUTION.md`, un dossier par Epic, un fichier par story |
