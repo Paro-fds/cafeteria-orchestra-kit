@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-22T15:14:08Z
+updated: 2026-12-22T17:56:06Z
 ---
 
 # Cafeteria Orchestra Kit
@@ -37,7 +37,7 @@ Prérequis : Docker Desktop démarré et Docker Compose disponible. Cette pile s
    - PostgreSQL : `127.0.0.1:5432`.
 4. Arrêtez avec `Ctrl+C`, ou `docker compose down` si les services tournent en arrière-plan.
 
-Les trois ports sont publiés uniquement sur `127.0.0.1` ; `BACKEND_PORT`, `FRONTEND_PORT` et `POSTGRES_PORT` les modifient côté poste. Le code de `backend/` et de `frontend/` est monté dans les conteneurs : une modification est prise en compte sans reconstruire les images (rechargement uvicorn et Vite, avec scrutation des fichiers pour Docker Desktop). Reconstruisez avec `docker compose up --build` après un changement de `pyproject.toml`/`uv.lock` ou de `package.json`/`package-lock.json` ; pour le frontend, supprimez aussi le volume `frontend_node_modules` (`docker compose down` puis `docker volume rm <projet>_frontend_node_modules`), sans toucher à `postgres_data`.
+Les trois ports sont publiés uniquement sur `127.0.0.1` ; `BACKEND_PORT`, `FRONTEND_PORT` et `POSTGRES_PORT` les modifient côté poste. Le code de `backend/` et de `frontend/` est monté dans les conteneurs : une modification est prise en compte sans reconstruire les images (rechargement uvicorn et Vite, avec scrutation des fichiers pour Docker Desktop). Reconstruisez avec `docker compose up --build` après un changement de `pyproject.toml`/`uv.lock` ou de `package.json`/`package-lock.json` ; pour le frontend, supprimez aussi le volume `frontend_node_modules`, sans toucher à `postgres_data` : lancez `docker compose down` (sans `-v`), puis `docker volume ls --filter name=frontend_node_modules` pour lire le nom exact du volume, puis `docker volume rm` suivi de ce nom.
 
 Si le mot de passe contient des caractères spéciaux (`@`, `:`, `/`, `%`…), il apparaît tel quel dans `DATABASE_URL` et la connexion échoue : préférez un mot de passe alphanumérique.
 
