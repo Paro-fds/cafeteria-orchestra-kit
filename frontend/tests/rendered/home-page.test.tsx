@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import { act } from 'react'
 import { HomePage } from '../../src/pages/home'
+import { HEALTH_TIMEOUT_MS } from '../../src/shared/api'
 
 function renderPage() {
   const client = new QueryClient()
@@ -14,6 +16,7 @@ function renderPage() {
 describe('HomePage', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it('affiche un seul titre au nom de la plateforme', () => {
@@ -41,5 +44,23 @@ describe('HomePage', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     renderPage()
     expect(await screen.findByText(/API indisponible/)).toBeInTheDocument()
+  })
+
+  it('affiche « API indisponible » quand /health ne répond jamais (délai dépassé)', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init: RequestInit) => {
+        return new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+        })
+      }),
+    )
+    renderPage()
+    expect(screen.getByRole('status')).toHaveTextContent('Vérification')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(HEALTH_TIMEOUT_MS + 100)
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('API indisponible')
   })
 })

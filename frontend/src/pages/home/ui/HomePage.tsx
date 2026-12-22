@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { checkHealth } from '../../../shared/api'
 
 function ApiStatus() {
@@ -9,20 +10,31 @@ function ApiStatus() {
     retry: false,
   })
 
+  // Une seule région live stable : seul son contenu change, pour que le
+  // changement d'état soit annoncé par les lecteurs d'écran.
+  let contenu: ReactNode
+  let classe: string
   if (isPending) {
-    return (
-      <p role="status" className="text-stone-700">
-        Vérification de l'API…
-      </p>
+    classe = 'text-stone-700'
+    contenu = "Vérification de l'API…"
+  } else if (data) {
+    classe = 'font-semibold text-green-800'
+    contenu = (
+      <>
+        <span aria-hidden="true">✔ </span>API disponible
+      </>
+    )
+  } else {
+    classe = 'font-semibold text-red-800'
+    contenu = (
+      <>
+        <span aria-hidden="true">✖ </span>API indisponible
+      </>
     )
   }
-  return data ? (
-    <p role="status" className="font-semibold text-green-800">
-      <span aria-hidden="true">✔ </span>API disponible
-    </p>
-  ) : (
-    <p role="status" className="font-semibold text-red-800">
-      <span aria-hidden="true">✖ </span>API indisponible
+  return (
+    <p role="status" className={classe}>
+      {contenu}
     </p>
   )
 }
