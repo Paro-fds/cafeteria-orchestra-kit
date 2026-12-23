@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T14:23:49Z
-updated: 2026-12-23T18:44:56Z
+updated: 2026-12-23T18:58:05Z
 ---
 
 # PRD — Plateforme de Cafétéria Fédérée
@@ -32,6 +32,8 @@ Le principe produit est **fédéré** : les cafétérias conservent leur autonom
 - **Étudiant (`etudiant`)** : consulte les cafétérias et les menus, commande et suit ses commandes.
 - **Gérant (`admin_cafeteria`)** : gère les menus, horaires et commandes des seules cafétérias qui lui sont assignées.
 - **Direction (`admin_direction`)** : consulte les statistiques consolidées et gère les affectations des gérants.
+
+**Création des comptes :** l'inscription crée toujours un compte étudiant. Le premier compte direction est créé par un administrateur technique ; la direction promeut ensuite en gérant un compte déjà inscrit et l'affecte à ses cafétérias.
 
 Les rôles déterminent les fonctions disponibles. L'autorisation est aussi limitée aux cafétérias affectées : masquer une action dans l'interface ne suffit pas ; l'API doit refuser toute opération non autorisée.
 
@@ -76,6 +78,7 @@ Le MVP comprend les capacités ci-dessous.
 5. **Périmètre d'accès :** un gérant agit uniquement sur ses cafétérias assignées, y compris via l'API ou en modifiant directement une URL.
 6. **Montant :** le système calcule et affiche le montant de la commande ; le paiement en ligne ne fait pas partie du MVP.
 7. **Suivi de commande :** le statut est consultable par l'étudiant. Dans le MVP, il est mis à jour au rechargement de la page ; les notifications push ou e-mail en temps réel sont exclues.
+8. **Consultation publique :** les cafétérias, leur statut, leurs horaires et leurs menus sont visibles sans connexion. Un compte n'est demandé que pour commander ou gérer.
 
 ## 6. Indicateurs de succès
 

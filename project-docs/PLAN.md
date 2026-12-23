@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-23T18:58:05Z
 ---
 
 # PLAN.md — Plateforme de Cafétéria Fédérée
@@ -168,10 +168,9 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 epic-001 est clos (2026-12-23). Les serveurs ne sont pas prêts : on commence `epic-003` sans attendre `epic-002` (règle de rythme ci-dessus).
 
-1. Répondre à Q3 et Q7 (`SOLUTION_DESIGN.md` §15), puis affiner `epic-003` avec le skill `epic`.
-2. Trancher E1-9 (une route peut-elle appeler la `dal` sans la `bll` ?) avant la première story d'`epic-003`.
-3. Valider les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
-4. Relancer l'UEH pour les deux sous-domaines (Q5) : `epic-002` en dépend.
+1. Q3, Q7, Q9 et Q10 sont tranchées (2026-12-23). Affiner `epic-003` avec le skill `epic` ; y inclure le durcissement du test d'architecture (ADR 13) et le passage à Node 24 (ADR 14).
+2. Valider les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
+3. Relancer l'UEH pour les deux sous-domaines (Q5) : `epic-002` en dépend.
 
 Le statut quotidien se suit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
 

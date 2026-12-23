@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T18:56:32Z
-updated: 2026-12-16T19:10:47Z
+updated: 2026-12-23T21:02:42Z
 ---
 
 # Frontend — Plateforme de Cafétéria Fédérée
@@ -9,7 +9,7 @@ Application React + TypeScript + Vite, organisée en Feature-Sliced Design (`SOL
 
 ## Prérequis
 
-- Node `^22.18.0`, `^24` ou `>=26` (exigé par Steiger et Vitest) et npm.
+- Node 24 (`.nvmrc`, `engines` : `^24.11.0`) et le npm qu'il fournit (ADR 14). Avec nvm : `nvm use`.
 - Un backend joignable pour que les appels à `/api` et `/health` aboutissent (facultatif pour afficher la page d'accueil).
 
 ## Démarrage

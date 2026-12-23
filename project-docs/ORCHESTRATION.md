@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-23T21:02:42Z
 ---
 
 # ORCHESTRATION.md — Cafétéria Fédérée
@@ -141,7 +141,7 @@ Commandes de preuve, à lancer depuis le dossier indiqué. Elles reprennent les 
 | `backend/` | `uv run pytest -q`, `uv run alembic current` |
 | `frontend/` | `npm run build`, `npm run lint`, `npm run lint:arch`, `npm test` |
 
-`pip-audit`, `npm audit` et Gitleaks tournent dans la CI depuis US-016. Une preuve locale se lance avec les versions d'outils de la CI (Node 22 et son npm, uv figé dans `ci.yml`) ; sinon le run GitHub fait foi (US-016, constat E1-15).
+`pip-audit`, `npm audit` et Gitleaks tournent dans la CI depuis US-016. Une preuve locale se lance avec les versions d'outils de la CI (Node 24 de `frontend/.nvmrc` et son npm, uv figé dans `ci.yml`) ; sinon le run GitHub fait foi (US-016, constat E1-15).
 
 ## 4 bis. Trois parcours selon le risque
 

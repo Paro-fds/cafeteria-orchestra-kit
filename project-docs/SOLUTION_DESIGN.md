@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T18:44:56Z
+updated: 2026-12-23T20:47:11Z
 ---
 
 # SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée
@@ -79,6 +79,8 @@ Cette carte existe en deux exemplaires séparés, TEST et PRODUCTION, observés 
 | `bll/` | Règles métier et autorisations sur les données |
 | `api/v1/` | Routes et DTO, sans règle métier |
 
+**Sens des appels** (ADR 13) : `api` → `bll` → `dal`, sans raccourci. Une route n'importe jamais la `dal`. La session de base s'ouvre dans une dépendance FastAPI de la couche `api` (`get_db`, seul import autorisé depuis la `dal`), qui la passe à la `bll`.
+
 Chaque module du cahier Dev §5.2 a ses fichiers dans chaque couche, par exemple `bll/bll_commande.py`. Le cahier demande des modules séparés sans imposer de couches : les deux sont compatibles.
 
 **Organisation du frontend : Feature-Sliced Design**, dans `frontend/`, en commençant avec `app/`, `pages/`, `entities/` et `shared/`.
@@ -93,7 +95,7 @@ Chaque module du cahier Dev §5.2 a ses fichiers dans chaque couche, par exemple
 | Accès aux données | SQLAlchemy 2, Alembic, `psycopg` 3 | Dev §5.1, ADR 12 |
 | Dépendances Python | `uv` | ADR 12 |
 | Base de données | PostgreSQL 16, y compris en développement et en CI | Dev §5.1, Ops §4.3 |
-| Frontend | React, TypeScript, Vite | Dev §5.1 |
+| Frontend | React, TypeScript, Vite ; Node 24 LTS partout (postes, conteneurs, CI) | Dev §5.1, ADR 14 |
 | Style, routage, état | Tailwind CSS, React Router, TanStack Query, Zustand | **Proposition** (kit) |
 | Authentification | JWT, argon2 | Dev §7.1 |
 | Tests | pytest ; Vitest et Testing Library | **Proposition** pour le frontend (kit) ; Ops §6.2 pour pytest |
@@ -156,6 +158,8 @@ Toute autre transition est refusée avec un `409`. Le cahier Dev parle aussi d'u
 **Applicable.**
 
 1. Une personne s'inscrit avec son e-mail et son mot de passe. Son compte est toujours un compte étudiant.
+   - Le premier compte direction est créé par une commande du backend, lancée par un administrateur. Aucun mot de passe n'est écrit dans le dépôt.
+   - La direction promeut ensuite en gérant un compte déjà inscrit et l'affecte à des cafétérias.
 2. À la connexion, le backend compare le mot de passe au hachage argon2.
 3. Il émet un jeton d'accès court et un refresh token, qui prouvent l'identité. **Proposition :** 15 minutes et 7 jours.
 4. À chaque requête protégée, il relit le compte et son rôle en base.
@@ -163,13 +167,15 @@ Toute autre transition est refusée avec un `409`. Le cahier Dev parle aussi d'u
 
 | Action | Étudiant | Gérant | Direction |
 |---|---|---|---|
-| Consulter cafétérias et menus | Oui | Oui | Oui |
+| Consulter cafétérias, horaires et menus | Oui | Oui | Oui |
 | Voir ses propres commandes | Oui | Oui | Oui |
 | Gérer menu, horaires et commandes reçues | Non | Ses cafétérias | Toutes |
 | Voir les statistiques d'une cafétéria | Non | Ses cafétérias | Toutes |
 | Voir la synthèse et affecter les gérants | Non | Non | Oui |
 
-**À décider :** la consultation sans connexion (§15, Q7), la création des comptes gérant et direction (Q3), et l'endroit où le navigateur garde les jetons. **Proposition :** refresh token dans un cookie `HttpOnly`, inaccessible au JavaScript.
+La consultation des cafétérias, horaires et menus est aussi ouverte **sans connexion** (Q7, tranchée le 2026-12-23). La connexion n'est demandée que pour commander et gérer.
+
+**À décider :** l'endroit où le navigateur garde les jetons. **Proposition :** refresh token dans un cookie `HttpOnly`, inaccessible au JavaScript.
 
 ## 8. Architecture temps réel ou interactive
 
@@ -240,7 +246,7 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | 2 | FastAPI, React et PostgreSQL | — | Recommandés par le cahier Dev §5.1 | Issue des cahiers |
 | 3 | Docker Compose | Service systemd sur Ubuntu (exemple du kit), Kubernetes | Cible du cahier Ops, adaptée au matériel | Issue des cahiers |
 | 4 | Table `creneau_retrait` avec capacité | Heure de retrait libre (cahier Dev §4) | US-05 exige une capacité partagée et limitée | **Proposée** |
-| 5 | Table `gestionnaire_cafeteria` (N:N) | Déduire la cafétéria de l'entité du compte | Une entité peut avoir plusieurs cafétérias ; permet plusieurs gérants | **Proposée** |
+| 5 | Table `gestionnaire_cafeteria` (N:N) | Déduire la cafétéria de l'entité du compte ; une colonne `id_cafeteria` dans `utilisateur` | Une entité peut avoir plusieurs cafétérias ; permet plusieurs gérants | Acceptée le 2026-12-23 |
 | 6 | Prix copié dans la ligne de commande | Relire le prix du produit | L'historique doit rester exact | Issue des cahiers |
 | 7 | Statut ouvert/fermé calculé | Statut stocké (cahier Dev §4.2) | Une seule source de vérité : les horaires | Issue du PRD §5 |
 | 8 | Les quatre couches du kit | Deux couches, routes et services | Structure vérifiable par un test et déjà outillée | Acceptée le 2026-12-16 |
@@ -248,6 +254,8 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | 10 | Images identifiées par SHA | Tag `latest` | Savoir ce qui tourne et pouvoir revenir en arrière | Issue des cahiers |
 | 11 | PostgreSQL dès le développement | SQLite au départ (kit) | Tester les verrous et les types réels | Acceptée le 2026-12-16 |
 | 12 | `uv` et `psycopg` 3 synchrone | `pip` et `requirements.txt` (exemple du cahier Ops) ; pilote asynchrone | Versions verrouillées et Python 3.12 fourni ; code plus simple à écrire et à tester | Acceptée le 2026-12-16 |
+| 13 | `api` → `bll` → `dal` sans raccourci ; session ouverte dans une dépendance de `api`. **Seule exception :** `api` importe `app.dal.database.get_db`, rien d'autre de la `dal` | Une route lit la `dal` directement quand il n'y a pas d'autorisation ; `get_db` réexporté par la `bll` | Les autorisations vivent dans la `bll` : un raccourci les contourne sans que personne le voie. Le test d'architecture doit refuser tout autre import `api` → `dal` (Q9, E1-9, E3-1) | Acceptée le 2026-12-23 |
+| 14 | Node 24 LTS partout (postes, `Dockerfile.dev`, CI), fixé par `.nvmrc` et `engines` | Garder Node 22 en CI et fixer npm par `packageManager` | Un seul npm, donc un seul format de lockfile ; pas de dépendance à corepack, qui n'est plus livré avec Node à partir de la version 25 (Q10, E1-15) | Acceptée le 2026-12-23 |
 
 ## 15. Questions ouvertes
 
@@ -255,14 +263,14 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 |---|---|---|---|
 | Q1 | Suit-on le PRD (ni notifications, ni statistiques par période) ou le cahier Dev (US-04, US-08, US-09) ? | Les deux documents se contredisent | epic-004 |
 | Q2 | Qui crée les créneaux, à quel rythme et avec quelle capacité ? | Sans créneau, aucune commande n'est possible ; aucune user story ne le prévoit | epic-004 |
-| Q3 | Comment créer les comptes gérant et direction, dont le tout premier ? | L'inscription ne crée que des étudiants | epic-003 |
+| Q3 | ~~Comment créer les comptes gérant et direction, dont le tout premier ?~~ | **Tranchée le 2026-12-23** : commande backend pour le premier compte direction, puis promotion d'un compte inscrit par la direction (§7, PRD §3) | — |
 | Q4 | Production déclenchée par une fusion sur `main` (Ops §2.4) ou par un tag `vX.Y.Z` (`ORCHESTRATION.md`) ? | Deux règles incompatibles dans les documents | epic-007 |
 | Q5 | La VM `fds-vm` est retenue (constats : `DEPLOYMENT_ARCHITECTURE.md` §3). L'UEH accepte-t-elle de rediriger deux sous-domaines vers elle ? Porte-t-elle aussi la PRODUCTION ? | Les ports publics 80 et 443 n'arrivent pas sur la VM ; sa mémoire est partagée avec d'autres projets | epic-002 |
 | Q6 | Un étudiant peut-il annuler sa commande ? Que devient une commande jamais retirée ? | Aucune source ne le dit ; la place reste occupée | epic-004 |
-| Q7 | Les menus sont-ils visibles sans connexion ? | US-01 suppose une personne connectée ; US-02 ne le précise pas | epic-003 |
+| Q7 | ~~Les menus sont-ils visibles sans connexion ?~~ | **Tranchée le 2026-12-23** : oui, cafétérias, horaires et menus sont publics (§7, PRD §5 règle 8) | — |
 | Q8 | Comment GitHub Actions atteint-il les serveurs : SSH (Ops §6.3) ou un runner installé sur place ? | `fds-vm` a une adresse publique : SSH semble possible, à vérifier depuis GitHub. Un runner sur place est risqué avec un dépôt public | epic-002 |
-| Q9 | Une route (`api`) peut-elle appeler la `dal` sans passer par la `bll`, où vivent les autorisations ? Si non, où s'ouvre la session de base ? | Les documents ne tranchent pas et le test d'architecture l'accepte (constat E1-9) | epic-003 |
-| Q10 | Fixer la version de npm (`packageManager`) ou aligner Node entre la CI (Node 22) et les postes (Node 24) ? | npm 10 et npm 11 produisent des lockfiles différents ; `npm ci` a échoué en CI (constat E1-15) | epic-003 |
+| Q9 | ~~Une route (`api`) peut-elle appeler la `dal` sans passer par la `bll` ? Si non, où s'ouvre la session de base ?~~ | **Tranchée le 2026-12-23** : non ; session ouverte dans une dépendance de `api` (ADR 13) | — |
+| Q10 | ~~Fixer la version de npm (`packageManager`) ou aligner Node entre la CI et les postes ?~~ | **Tranchée le 2026-12-23** : Node 24 LTS partout (ADR 14) | — |
 
 Décideur proposé : toute l'équipe, avec les cafétérias pour Q2 et Q6, et l'enseignant pour Q1.
 

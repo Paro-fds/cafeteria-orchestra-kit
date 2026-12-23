@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-23T21:02:38Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -34,7 +34,7 @@ Le cahier Opérations prévoit le déploiement automatique vers l'environnement 
 |---|---|---|---|
 | Build backend et frontend | PR vers `develop` | Images construites sans tag mutable ; identifiant de commit conservé | Étapes suivantes |
 | Tests backend (job `backend-tests`) | PR vers `develop` et `main` | `uv run pytest -q` sur PostgreSQL 16 (service de job, image épinglée par digest), Python 3.12 | Fusion |
-| Frontend (job `frontend-checks`) | PR vers `develop` et `main` | `npm ci --ignore-scripts`, `npm run build`, `npm run lint`, `npm run lint:arch`, `npm test` (Node 22) | Fusion |
+| Frontend (job `frontend-checks`) | PR vers `develop` et `main` | `npm ci --ignore-scripts`, `npm run build`, `npm run lint`, `npm run lint:arch`, `npm test` (Node 24, lu depuis `frontend/.nvmrc`) | Fusion |
 | Dépendances Python (job `pip-audit`) | PR vers `develop` et `main` | `pip-audit` 2.10.1 sur le lockfile exporté ; toute vulnérabilité connue bloque ; exception par `--ignore-vuln <ID>` avec la raison en commentaire ; les dépendances transitives de pip-audit ne sont pas figées (risque faible accepté) | Fusion |
 | Dépendances npm (job `npm-audit`) | PR vers `develop` et `main` | `npm audit --audit-level=high` (high et critical bloquent) ; exceptions : retrait par mise à jour de la dépendance ; à défaut, l'avis accepté (identifiant GHSA, raison, date) est noté ici, et modifier la porte (seuil ou commande) passe par un ADR | Fusion |
 | Secrets (job `gitleaks`) | PR vers `develop` et `main` | gitleaks 8.30.1 (binaire, SHA-256 vérifié) sur tout l'historique ; exception par `.gitleaks.toml` (règle et raison, jamais le secret) | Fusion |
