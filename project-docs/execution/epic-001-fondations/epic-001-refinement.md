@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T16:09:02Z
-updated: 2026-12-22T19:11:53Z
+updated: 2026-12-23T18:43:35Z
 updated: 2026-12-16T20:01:42Z
 ---
 
@@ -9,7 +9,25 @@ updated: 2026-12-16T20:01:42Z
 **Objectif :** toute l'équipe peut lancer le projet, et aucune PR cassée ne passe.
 **Workstreams :** WS-06 Qualité & Intégration continue, WS-07 Environnements & Déploiement.
 
-> **Statut : confirmé le 2026-12-16.** Les stories US-012 à US-016 sont écrites.
+> **Statut : clos le 2026-12-23.** Ce fichier reste comme l'histoire de l'Epic ; ses règles en sont sorties (tableau ci-dessous). Clôture : [epic-001-closeout.md](epic-001-closeout.md).
+
+## Où sont allées les règles
+
+| Règle | Document |
+|---|---|
+| A1 — suivi par fichiers | `PROJECT_WORKFLOW.md` § Suivi du travail, `CLAUDE.md` (déjà) |
+| A2, A3 — `uv`, `psycopg` 3 synchrone | `SOLUTION_DESIGN.md` §14, ADR 12 (déjà) |
+| A4, E1-5, E1-17 — seuils et exceptions des scans | `PIPELINE.md` §2 ; `ws-func-06`, `ws-tech-06` |
+| A5 — ADR 8 et 11 | `SOLUTION_DESIGN.md` §14 (déjà) |
+| E1-1 — `DATABASE_URL` obligatoire, pas de SQLite | `ws-tech-07` |
+| E1-4 — LF pour les fichiers exécutés en conteneur | `ws-tech-07` |
+| E1-6 — Dockerfiles et Compose réservés à `infra` | `.claude/agents/dev.md` (déjà), `ws-tech-07` |
+| E1-7, E1-13 — `checkHealth` hors `apiGet`, `retry: false` | `ws-tech-07` |
+| `127.0.0.1` plutôt que `localhost` (US-013) | `ws-func-07`, `ws-tech-06`, `ws-tech-07` |
+| Pas de `pytest -l` en CI (US-013) | `PIPELINE.md` §2, `ws-tech-06` |
+| `/health` inclut PostgreSQL (US-013) | `DEPLOYMENT_ARCHITECTURE.md` §5, `ws-func-07` |
+| Preuve locale avec les versions d'outils de la CI (E1-15) | `ORCHESTRATION.md` §4 |
+| Points restés ouverts (E1-8 à E1-16) | `epic-001-closeout.md` § Resté ouvert |
 
 ## User stories, dans l'ordre de construction
 

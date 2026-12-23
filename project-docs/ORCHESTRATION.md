@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-22T18:11:11Z
+updated: 2026-12-23T18:43:35Z
 ---
 
 # ORCHESTRATION.md — Cafétéria Fédérée
@@ -133,7 +133,7 @@ Les preuves doivent couvrir les contrats des cahiers des charges :
 | CI/CD | lien du run GitHub Actions, jobs exécutés et résultat ; pour un déploiement, résultat du smoke test `/health` |
 | Exploitation | preuve datée de sauvegarde/restauration ou mesure d'incident si la tâche concerne ces sujets |
 
-Commandes de preuve, à lancer depuis le dossier indiqué. Celles de `backend/` et `frontend/` existent une fois US-013 et US-014 fusionnées :
+Commandes de preuve, à lancer depuis le dossier indiqué. Elles reprennent les étapes de la CI (`PIPELINE.md` §2) :
 
 | Dossier | Commandes |
 |---|---|
@@ -141,7 +141,7 @@ Commandes de preuve, à lancer depuis le dossier indiqué. Celles de `backend/` 
 | `backend/` | `uv run pytest -q`, `uv run alembic current` |
 | `frontend/` | `npm run build`, `npm run lint`, `npm run lint:arch`, `npm test` |
 
-`pip-audit`, Gitleaks et les autres contrôles de la CI arrivent avec US-016. Ne pas les présenter comme exécutés avant.
+`pip-audit`, `npm audit` et Gitleaks tournent dans la CI depuis US-016. Une preuve locale se lance avec les versions d'outils de la CI (Node 22 et son npm, uv figé dans `ci.yml`) ; sinon le run GitHub fait foi (US-016, constat E1-15).
 
 ## 4 bis. Trois parcours selon le risque
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T16:34:29Z
+updated: 2026-12-23T18:43:35Z
 ---
 
 # NFR.md — Plateforme de Cafétéria Fédérée
@@ -138,7 +138,7 @@ La plateforme collecte des données personnelles : nom, e-mail, faculté et comm
 | R1 | Un visiteur obtient un rôle d'administration en s'inscrivant | Critique | L'inscription crée toujours un `etudiant` ; test de refus (epic-003) |
 | R2 | Deux commandes simultanées dépassent la capacité d'un créneau | Élevée | Verrouiller le créneau pendant la transaction ; test de concurrence sur PostgreSQL (epic-004) |
 | R3 | Statut ouvert/fermé décalé, car un conteneur est en UTC par défaut | Élevée | Calculer dans le fuseau `America/Port-au-Prince` ; test (epic-003) |
-| R4 | Une modification casse une fonction sans que personne ne le voie | Élevée | Tests avec chaque story et CI bloquante (epic-001) |
+| R4 | Une modification casse une fonction sans que personne ne le voie | Élevée | Tests avec chaque story et CI bloquante : en place depuis epic-001 (US-016, contrôles obligatoires sur `develop` et `main`) |
 | R5 | Perte de la base de données | Élevée | Sauvegardes et restauration testée (epic-006) |
 | R6 | L'UEH ne redirige pas les sous-domaines vers la VM à temps | Élevée | Faire la demande dès maintenant ; en attendant, tester depuis la VM ou par un tunnel SSH |
 | R7 | Retour à une ancienne version impossible après une migration | Moyenne | Migrations rétrocompatibles ; sauvegarde avant déploiement (epic-007) |

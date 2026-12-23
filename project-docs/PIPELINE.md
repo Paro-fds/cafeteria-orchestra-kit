@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-22T18:51:10Z
+updated: 2026-12-23T18:43:35Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -45,7 +45,7 @@ Le cahier Opérations prévoit le déploiement automatique vers l'environnement 
 
 Les exigences source demandent que les commits déclenchent le build et les tests, et les exemples CI du cahier Ops couvrent tests, pip-audit et Gitleaks. Les noms des jobs obligatoires, les seuils de qualité, le CRAP, les tests d'architecture et les preuves de portes rouges ne sont pas spécifiés dans les cahiers sources : **à décider avec l'équipe et l'enseignant**.
 
-Implémentation : `.github/workflows/ci.yml` (US-016). Permissions `contents: read` ; actions épinglées par SHA de commit ; `persist-credentials: false`. Les cinq jobs sont parallèles et indépendants. Ils ne sont des **portes** qu'une fois ajoutés par un humain aux *required status checks* (`develop` et `main`) ; sans cela ce sont des rapports. Gitleaks : binaire figé plutôt que `gitleaks-action`, dont la licence est exigée pour les comptes organisation. Aucun seuil de couverture n'est décidé : aucun n'est appliqué. Preuves de porte rouge/verte (US-016) : liens de runs à ajouter ici après les PR de test.
+Implémentation : `.github/workflows/ci.yml` (US-016). Permissions `contents: read` ; actions épinglées par SHA de commit ; `persist-credentials: false`. Les cinq jobs sont parallèles et indépendants. Ne jamais lancer `pytest -l` en CI : cette option peut afficher le mot de passe de la base de test (US-013). Ils ne sont des **portes** qu'une fois ajoutés par un humain aux *required status checks* (`develop` et `main`) ; sans cela ce sont des rapports. Gitleaks : binaire figé plutôt que `gitleaks-action`, dont la licence est exigée pour les comptes organisation. Aucun seuil de couverture n'est décidé : aucun n'est appliqué. Preuves de porte rouge/verte (US-016) : liens de runs à ajouter ici après les PR de test.
 
 ## 3. Artefacts et promotion
 
@@ -74,7 +74,7 @@ Les deux environnements doivent avoir des configurations et bases de données s�
 ## 6. Éléments à trancher avant d'écrire les workflows définitifs
 
 1. ~~Version de PostgreSQL en CI~~ : décidée, PostgreSQL 16 (`postgres:16-alpine`, digest épinglé dans `ci.yml`) ; le digest est à renouveler lors d'une mise à jour d'image.
-2. Registre, runner, branch protections et approbateurs (humain) : à décider. Tranchés par US-016 : noms des jobs de CI (`backend-tests`, `frontend-checks`, `pip-audit`, `npm-audit`, `gitleaks`) et droits `contents: read`.
+2. Registre, runner et approbateurs : à décider. Protection des branches : en place le 2026-12-23 (ruleset GitHub sur `develop` et `main` : PR obligatoire, 0 approbation exigée, 5 contrôles obligatoires, pas de contournement). Tranchés par US-016 : noms des jobs de CI (`backend-tests`, `frontend-checks`, `pip-audit`, `npm-audit`, `gitleaks`) et droits `contents: read`.
 3. Seuils de couverture/qualité et modalités de preuve des contrôles : à décider. Tranché par US-016 : politique de vulnérabilités (pip-audit toute vulnérabilité, `npm audit --audit-level=high`, Gitleaks sur tout l'historique).
 4. Images finales frontend/backend et promotion immuable entre environnements.
 5. Déploiement Compose, rollback réel et stratégie de migration/rétrocompatibilité de la base.

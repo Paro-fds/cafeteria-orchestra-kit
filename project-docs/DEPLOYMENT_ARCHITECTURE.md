@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-16T16:34:29Z
+updated: 2026-12-23T18:43:35Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -83,7 +83,7 @@ Le mécanisme de rollout/rollback et la conservation des anciennes images resten
 - SSH par clé, utilisateur de déploiement à privilèges minimaux, pare-feu limité aux ports requis et mises à jour système régulières.
 - Backend seul accède à PostgreSQL ; aucun port DB exposé à Internet.
 - JWT de courte durée avec refresh, mots de passe Argon2 ou bcrypt, contrôle RBAC et portée par cafétéria, validation des entrées, requêtes ORM paramétrées, CORS restrictif, rate limiting et journalisation sans secrets (exigences du cahier Dev).
-- Endpoint `/health` pour la supervision et la validation du déploiement. Il reste à définir s'il inclut une vérification de dépendance PostgreSQL.
+- Endpoint `/health` pour la supervision et la validation du déploiement. Il inclut PostgreSQL : `200` si la base répond, `503` sinon, sans détail de connexion (US-013 ; comportement : `functional-specs/ws-func-07-environnements-deploiement.md`).
 - Prometheus/Grafana/Loki/Alertmanager sont proposés par le cahier Ops ; déploiement, stockage, rétention et routage d'alertes restent à décider. Alertes minimales : espace disque faible, service indisponible plus d'une minute, taux HTTP 5xx anormal.
 
 ## 6. Sauvegardes et continuité
