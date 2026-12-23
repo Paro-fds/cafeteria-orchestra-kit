@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T16:09:02Z
-updated: 2026-12-16T19:11:48Z
+updated: 2026-12-22T19:11:53Z
 updated: 2026-12-16T20:01:42Z
 ---
 
@@ -35,12 +35,19 @@ US-014 peut avancer en même temps que US-012 et US-013, avec une autre personne
 | E1-2 | Aucun modèle de données n'existe avant epic-003 | `PLAN.md` prévoyait une « première migration » ici. US-013 vérifie seulement qu'Alembic atteint PostgreSQL ; la première table vient avec epic-003 | `PLAN.md` corrigé |
 | E1-3 | Le skill backend exige `PRD.md`, `CLAUDE.md` et `README.md` dans `backend/` | US-013 crée trois fichiers courts, qui renvoient vers `project-docs/` au lieu de le recopier | Traité (US-013) |
 | E1-4 | Sous Windows, Git convertit les fins de ligne en CRLF ; un script shell en CRLF échoue dans un conteneur Linux | US-012 ajoute un `.gitattributes` qui garde les scripts et Dockerfiles en LF | Traité |
-| E1-5 | `pip-audit` ne filtre pas par gravité | Toute vulnérabilité connue bloque la PR ; une exception se fait par identifiant, avec sa raison écrite | À traiter |
+| E1-5 | `pip-audit` ne filtre pas par gravité | Toute vulnérabilité connue bloque la PR ; une exception se fait par identifiant, avec sa raison écrite | Traité (US-016) |
 | E1-6 | L'agent `dev` n'a pas le droit de modifier les Dockerfiles ni Compose | Ils sont confiés à `infra`, même dans `backend/` et `frontend/` | Pris en compte |
-| E1-7 | `apiGet` (US-014) ajoute toujours `/api` ; `/health` n'est pas sous `/api` | US-015 prévoit un appel distinct pour `/health`, et un test qui vérifie l'adresse appelée. Sinon la page afficherait « API indisponible » à tort | À traiter (US-015) |
+| E1-7 | `apiGet` (US-014) ajoute toujours `/api` ; `/health` n'est pas sous `/api` | US-015 prévoit un appel distinct pour `/health`, et un test qui vérifie l'adresse appelée. Sinon la page afficherait « API indisponible » à tort | Traité (US-015) |
 | E1-8 | Le modèle `no-dom.test.ts` du skill `scaffold-frontend-app` laisse passer `react-dom`, l'accès au DOM et les sous-dossiers | Corrigé dans `frontend/` : `tests/pure/` s'exécute sans DOM. Le skill reste à corriger | À valider par l'équipe |
 | E1-9 | Une route (`api`) peut appeler la `dal` sans passer par la `bll`, où vivent les autorisations. Les documents ne tranchent pas et le test d'architecture l'accepte | L'équipe décide avant epic-003 ; si c'est interdit, décider aussi où s'ouvre la session de base. La règle ira dans `SOLUTION_DESIGN.md` | À décider |
 | E1-10 | Base figée, une soixantaine d'appelants en boucle sur `/health` ralentissent les autres routes synchrones d'environ 2 s | Limiter le débit dans Nginx avant toute exposition publique (epic-002) | À traiter |
+| E1-11 | Les images de développement sont épinglées par tag (`python:3.12-slim`, `node:22-alpine`), pas par digest (`secu`, US-015) | Construction non reproductible à l'octet près. Épingler par `@sha256:` avec US-016 ou epic-002. US-016 épingle le service PostgreSQL de la CI par digest ; Compose et les Dockerfiles restent à faire (`infra`) | À décider (epic-002) |
+| E1-12 | Compose construit `DATABASE_URL` avec le mot de passe en clair, visible dans `docker compose config` et `docker inspect` (`secu`, US-015) | Acceptable en local ; ce mécanisme ne doit pas servir hors développement (epic-002 : secrets) | À traiter (epic-002) |
+| E1-13 | `checkHealth` ne lève jamais d'erreur : `retry` de TanStack Query n'a donc aucun effet sur l'état de l'API (US-015) | Si une modification la fait lever, remettre `retry: false` reste indispensable : le test de page sur le délai ne le détecterait pas | Pris en compte |
+| E1-15 | npm 10 (Node 22, la CI) et npm 11 (Node 24, postes locaux) ne produisent pas le même `package-lock.json` : un peer optionnel `typescript@^5` de `tsconfck` fait échouer `npm ci` sous npm 10 (US-016) | Le lock est régénéré avec npm 10. Pour éviter que cela revienne : fixer npm (`packageManager`) ou aligner Node entre CI et postes. Décision d'équipe | À décider |
+| E1-16 | Sous Windows, `localhost` fait échouer deux tests de `/health` sensibles au délai (résolution de nom), `127.0.0.1` passe (US-016) | La CI utilise `127.0.0.1`. Rendre ces tests indépendants de la résolution (`dev`) | À traiter |
+| E1-17 | `npm audit` n'a pas d'option d'exception ; uv est figé à 0.13.16 ; les dépendances de pip-audit ne sont pas figées (`secu`, US-016) | Consigné dans `PIPELINE.md` §2 : une exception npm passe par la mise à jour, sinon par un ADR | Pris en compte |
+| E1-14 | `HomePage.tsx` utilise des identifiants en français (`contenu`, `classe`), contre la convention d'`AGENTS.md` §4 | Renommer (`content`, `className`) à la prochaine modification de la page ; plafond de passages atteint sur US-015 | À traiter |
 
 ## Décisions prises le 2026-12-16
 

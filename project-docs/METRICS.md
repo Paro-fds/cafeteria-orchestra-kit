@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-22T18:45:42Z
 sources:
   - project-docs/exploration/cahier_des_charges_dev.md
   - project-docs/exploration/cahier_des_charges_operations.md
@@ -19,8 +19,8 @@ Ce document distingue les indicateurs demandés dans les cahiers sources de ceux
 | Test de disponibilité | `/health` répond après déploiement | smoke test sur TEST et production |
 | Sauvegardes | quotidiennes ; exemple de rétention 14 jours ; copie hors serveur | historique des jobs et contrôle du support de copie |
 | Restauration | exercice réel périodique sur une base vierge | dater, chronométrer et vérifier les données restaurées |
-| Vulnérabilités | scan dépendances et images avant livraison | résultats `pip-audit` et Trivy, politique de sévérité à décider |
-| Secrets | aucun secret dans Git ; contrôle Gitleaks | résultats CI et résolution des faux positifs |
+| Vulnérabilités | scan dépendances et images avant livraison | CI : `pip-audit` (toute vulnérabilité bloque) et `npm audit --audit-level=high` ; Trivy hors CI actuelle |
+| Secrets | aucun secret dans Git ; contrôle Gitleaks | job CI `gitleaks` (historique complet) et résolution des faux positifs |
 | Alertes minimales | disque bas, service indisponible > 1 min, HTTP 5xx anormaux | règles et notification à configurer |
 
 Les valeurs **RPO/RTO, disponibilité cible, seuils de couverture/CRAP, temps de pipeline, fréquence de livraison et taux de changement défaillant** ne sont pas spécifiés dans les cahiers : à décider par l'équipe/enseignant.

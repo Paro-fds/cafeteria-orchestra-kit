@@ -2,7 +2,7 @@
 name: orchestrer
 description: Boucle d'orchestration multi-agents de la Cafétéria Fédérée, avec parcours léger, standard ou complet selon le risque. La session principale qualifie le travail, délègue si utile, vérifie les preuves, prépare une PR et consigne les décisions. À utiliser pour /orchestrer une US ou une tâche Ops/documentation.
 created: 2026-11-23T12:00:00Z
-updated: 2026-12-21T14:20:10Z
+updated: 2026-12-22T18:11:11Z
 ---
 
 # Skill Orchestrer
@@ -16,6 +16,7 @@ Argument : `US-NNN` ou description courte de tâche (optionnel). Sans argument, 
 ## Étape 0 — Conditions de départ
 
 - Vérifie que les rôles `dev`, `infra`, `pipeline`, `secu` et `reviewer` sont disponibles. S'ils manquent, la session est ouverte dans le mauvais dossier : arrête-toi et demande à l'humain de la rouvrir dans le dossier qui contient `.claude/`. Ne les remplace pas par des agents généralistes.
+- Si des connecteurs sans usage pour l'orchestration sont chargés (documents, Drive, messagerie, agenda), signale-le à l'humain : ils sont payés à chaque tour (§4 ter, règle 10).
 - Une story par session. Si la conversation contient déjà une autre story, propose `/clear` avant de commencer.
 
 ## Étape 1 — État des lieux et choix du parcours
@@ -30,7 +31,8 @@ Choisis le parcours **le moins cher qui couvre le risque** (§4 bis d'`ORCHESTRA
 
 - Prépare une branche de travail selon le workflow du dépôt (`feature/US-NNN-<slug>` pour une US, branche de tâche pour les autres travaux). Ne fais pas de push ni d'action externe sans autorisation explicite de l'humain.
 - Avec la table §5 d'`ORCHESTRATION.md`, liste les agents nécessaires et leur ordre.
-- Écris un **BRIEF** par agent (format §4) : fichiers autorisés, hors périmètre, preuve attendue. Recopie les critères et les décisions utiles, et nomme les sections à lire : l'agent ne doit pas avoir à chercher.
+- Écris un **BRIEF** par agent (format §4) : fichiers autorisés, hors périmètre, preuve attendue. Recopie les critères et les décisions utiles, et nomme les fichiers et sections à lire : l'agent ne doit pas avoir à chercher. Ne lis pas toi-même le code existant pour l'agent (§4 ter, règle 12).
+- **Économie de tours (§4 ter, règles 10 à 13) :** groupe chaque étape de vérification en une seule commande filtrée ; vise 25 tours au plus. Dans le brief des vérificateurs, recopie pour chaque critère la preuve déjà relancée.
 - Montre le plan à l'humain en 5 lignes maximum, avec le nombre de passages prévus. Continue pour les choix réversibles ; si une exigence ou une décision d'architecture manque, demande une décision et suspends uniquement le travail qui en dépend.
 
 ## Étape 3 — Déléguer
