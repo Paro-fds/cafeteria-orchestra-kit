@@ -76,7 +76,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version-file: frontend/.nvmrc
       - run: npm ci --ignore-scripts
       - name: Build
         run: npm run build
@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version-file: frontend/.nvmrc
       - name: Auditer les dépendances (high et critical bloquent)
         # npm audit n'a pas d'option d'exception : retrait par mise à jour de la dépendance ;
         # à défaut, l'avis accepté (identifiant GHSA, raison, date) est noté dans PIPELINE.md §2,
