@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T16:34:29Z
+updated: 2026-12-23T18:44:56Z
 ---
 
 # SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée
@@ -181,7 +181,7 @@ Toute autre transition est refusée avec un `409`. Le cahier Dev parle aussi d'u
 
 ## 11. Vue d'ensemble du déploiement
 
-**Aujourd'hui :** rien n'est déployé. epic-001 crée l'environnement local avec Docker Compose, epic-002 l'environnement TEST. La configuration Compose de développement reste séparée de celle des serveurs.
+**Aujourd'hui :** rien n'est déployé sur un serveur. epic-001 a livré l'environnement local (Docker Compose) et la CI obligatoire sur `develop` et `main` ; epic-002 crée l'environnement TEST. La configuration Compose de développement reste séparée de celle des serveurs.
 
 **Cible :**
 
@@ -244,7 +244,7 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | 6 | Prix copié dans la ligne de commande | Relire le prix du produit | L'historique doit rester exact | Issue des cahiers |
 | 7 | Statut ouvert/fermé calculé | Statut stocké (cahier Dev §4.2) | Une seule source de vérité : les horaires | Issue du PRD §5 |
 | 8 | Les quatre couches du kit | Deux couches, routes et services | Structure vérifiable par un test et déjà outillée | Acceptée le 2026-12-16 |
-| 9 | Adresse d'API relative dans le frontend | Adresse par environnement | Permet la même image sur TEST et en PRODUCTION | **Proposée** |
+| 9 | Adresse d'API relative dans le frontend | Adresse par environnement | Permet la même image sur TEST et en PRODUCTION | Acceptée le 2026-12-23 (en place depuis US-014) |
 | 10 | Images identifiées par SHA | Tag `latest` | Savoir ce qui tourne et pouvoir revenir en arrière | Issue des cahiers |
 | 11 | PostgreSQL dès le développement | SQLite au départ (kit) | Tester les verrous et les types réels | Acceptée le 2026-12-16 |
 | 12 | `uv` et `psycopg` 3 synchrone | `pip` et `requirements.txt` (exemple du cahier Ops) ; pilote asynchrone | Versions verrouillées et Python 3.12 fourni ; code plus simple à écrire et à tester | Acceptée le 2026-12-16 |
@@ -261,6 +261,8 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | Q6 | Un étudiant peut-il annuler sa commande ? Que devient une commande jamais retirée ? | Aucune source ne le dit ; la place reste occupée | epic-004 |
 | Q7 | Les menus sont-ils visibles sans connexion ? | US-01 suppose une personne connectée ; US-02 ne le précise pas | epic-003 |
 | Q8 | Comment GitHub Actions atteint-il les serveurs : SSH (Ops §6.3) ou un runner installé sur place ? | `fds-vm` a une adresse publique : SSH semble possible, à vérifier depuis GitHub. Un runner sur place est risqué avec un dépôt public | epic-002 |
+| Q9 | Une route (`api`) peut-elle appeler la `dal` sans passer par la `bll`, où vivent les autorisations ? Si non, où s'ouvre la session de base ? | Les documents ne tranchent pas et le test d'architecture l'accepte (constat E1-9) | epic-003 |
+| Q10 | Fixer la version de npm (`packageManager`) ou aligner Node entre la CI (Node 22) et les postes (Node 24) ? | npm 10 et npm 11 produisent des lockfiles différents ; `npm ci` a échoué en CI (constat E1-15) | epic-003 |
 
 Décideur proposé : toute l'équipe, avec les cafétérias pour Q2 et Q6, et l'enseignant pour Q1.
 

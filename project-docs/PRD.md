@@ -1,6 +1,6 @@
 ---
 created: 2026-12-16T14:23:49Z
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-23T18:44:56Z
 ---
 
 # PRD — Plateforme de Cafétéria Fédérée
@@ -115,7 +115,7 @@ Le MVP comprend les capacités ci-dessous.
 
 | Risque / décision | Conséquence | Suivi nécessaire |
 |---|---|---|
-| Tests automatisés absents ou incomplets | Régressions difficiles à détecter | Ajouter une suite de tests avant toute mise en production réelle et conserver les résultats |
+| Tests automatisés incomplets | Régressions difficiles à détecter | Tests écrits avec chaque story et CI obligatoire sur `develop` et `main` depuis epic-001 ; seuil de couverture à décider ; conserver les résultats avant toute mise en production réelle |
 | Paiement au retrait non défini | Adoption ou exploitation bloquée par les pratiques des cafétérias | Décision produit avec les cafétérias avant lancement réel |
 | Charge et disponibilité non quantifiées | Capacité réelle inconnue aux heures de pointe | Définir un profil de charge et mesurer sur l'infrastructure cible |
 | Affectation gérant/cafétéria | Risque d'accès transversal si le contrôle n'est pas appliqué à chaque route | Vérifier les permissions côté API et tester les refus d'accès |
@@ -126,6 +126,6 @@ Le MVP comprend les capacités ci-dessous.
 - PRD source : version 1.1 du 10 août 2026, fourni par l'équipe.
 - Cahier des charges Développement (`exploration/cahier_des_charges_dev.md`) : besoins détaillés, règles métier, données, API, sécurité et performance.
 - Cahier des charges Opérations (`exploration/cahier_des_charges_operations.md`) : infrastructure, conteneurs, CI/CD, sécurité et exploitation.
-- Suivi des user stories : document de suivi de l'équipe, à conserver comme preuve d'avancement et de recette.
+- Suivi des user stories : `project-docs/execution/` (`EPIC_EXECUTION.md` et un fichier par story), à conserver comme preuve d'avancement et de recette.
 
 Les documents sources restent les références pour leurs domaines respectifs. En cas de divergence entre une règle produit de ce PRD et un ancien exemple technique, faire évoluer la conception technique pour respecter la règle produit ou consigner une décision d'équipe explicite.
