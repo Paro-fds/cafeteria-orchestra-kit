@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-22T19:11:53Z
+updated: 2026-12-23T18:19:54Z
 ---
 
 # EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
@@ -27,7 +27,7 @@ updated: 2026-12-22T19:11:53Z
 | US-013 | Structure du backend | 🟡 En cours — PR fusionnée, à valider par l'équipe | [US-013.md](epic-001-fondations/US-013.md) |
 | US-014 | Structure du frontend | 🟡 En cours — PR fusionnée, à valider par l'équipe | [US-014.md](epic-001-fondations/US-014.md) |
 | US-015 | Lancer toute l'application | 🟡 En cours — PR ouverte (#11), à valider par l'équipe | [US-015.md](epic-001-fondations/US-015.md) |
-| US-016 | Intégration continue | 🟡 En cours — PR ouverte (#13), à valider par l'équipe | [US-016.md](epic-001-fondations/US-016.md) |
+| US-016 | Intégration continue | ✅ Terminé | [US-016.md](epic-001-fondations/US-016.md) |
 
 ---
 
