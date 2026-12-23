@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-23T20:44:18Z
 ---
 
 # EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
@@ -30,6 +30,18 @@ Périmètre consolidé dans [ws-func-06](../functional-specs/ws-func-06-qualite-
 | US-014 | Structure du frontend | ✅ Terminé | [US-014.md](epic-001-fondations/US-014.md) |
 | US-015 | Lancer toute l'application | ✅ Terminé | [US-015.md](epic-001-fondations/US-015.md) |
 | US-016 | Intégration continue | ✅ Terminé | [US-016.md](epic-001-fondations/US-016.md) |
+
+---
+
+## epic-003-comptes-et-menus
+
+**Workstreams :** WS-01 Auth & Utilisateurs, WS-02 Cafétérias & Entités, WS-03 Menus & Produits
+**Statut :** 🟡 En cours — affinage, en attente de réponses. Voir [epic-003-refinement.md](epic-003-comptes-et-menus/epic-003-refinement.md)
+
+Commencé sans attendre epic-002, car les serveurs ne sont pas prêts (`PLAN.md`, Rythme). Le lot de user stories proposé et l'ordre de construction sont dans le fichier d'affinage ; aucune story n'est encore créée.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
 
 ---
 
