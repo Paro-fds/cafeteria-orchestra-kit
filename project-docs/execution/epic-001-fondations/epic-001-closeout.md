@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T18:43:19Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-23T18:46:42Z
 ---
 
 # Clôture de l'Epic 001 — Fondations
@@ -40,12 +40,12 @@ Ces points sortent du fichier d'affinage vers le document ou l'Epic qui les trai
 | Constat | Sujet | Va vers |
 |---|---|---|
 | E1-8 | Le modèle `no-dom.test.ts` du skill `scaffold-frontend-app` reste faible | Correction du skill, à valider par l'équipe (hors produit) |
-| E1-9 | Une route peut-elle appeler la `dal` sans la `bll` ? | Question à porter dans `SOLUTION_DESIGN.md` §15 (proposée Q9), avant epic-003 |
+| E1-9 | Une route peut-elle appeler la `dal` sans la `bll` ? | `SOLUTION_DESIGN.md` §15, Q9, avant epic-003 |
 | E1-10 | Limiter le débit de `/health` | epic-002 (Nginx) ; déjà exigé par `DEPLOYMENT_ARCHITECTURE.md` §5 (rate limiting) |
 | E1-11 | Images de développement épinglées par tag, pas par digest | epic-002 (`infra`). Fait pour le service PostgreSQL de la CI |
 | E1-12 | Mot de passe en clair dans `DATABASE_URL` via Compose | epic-002 (secrets des serveurs) ; acceptable en local |
 | E1-14 | Identifiants français dans `HomePage.tsx` | À la prochaine modification de la page (`dev`) |
-| E1-15 | npm 10 (CI) et npm 11 (postes, `Dockerfile.dev`) produisent des lockfiles différents | Décision d'équipe : fixer npm (`packageManager`) ou aligner Node. Proposée en Q10 de `SOLUTION_DESIGN.md` §15 |
+| E1-15 | npm 10 (CI) et npm 11 (postes, `Dockerfile.dev`) produisent des lockfiles différents | Décision d'équipe : fixer npm (`packageManager`) ou aligner Node. `SOLUTION_DESIGN.md` §15, Q10 |
 | E1-16 | Deux tests de `/health` échouent sous Windows avec `localhost` | Story technique `dev`, à planifier |
 
 ## Suivi
