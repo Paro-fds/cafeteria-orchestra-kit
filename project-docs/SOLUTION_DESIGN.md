@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T18:58:05Z
+updated: 2026-12-23T20:47:11Z
 ---
 
 # SOLUTION_DESIGN.md — Plateforme de Cafétéria Fédérée
@@ -79,7 +79,7 @@ Cette carte existe en deux exemplaires séparés, TEST et PRODUCTION, observés 
 | `bll/` | Règles métier et autorisations sur les données |
 | `api/v1/` | Routes et DTO, sans règle métier |
 
-**Sens des appels** (ADR 13) : `api` → `bll` → `dal`, sans raccourci. Une route n'importe jamais la `dal`. La session de base s'ouvre dans une dépendance FastAPI de la couche `api`, qui la passe à la `bll`.
+**Sens des appels** (ADR 13) : `api` → `bll` → `dal`, sans raccourci. Une route n'importe jamais la `dal`. La session de base s'ouvre dans une dépendance FastAPI de la couche `api` (`get_db`, seul import autorisé depuis la `dal`), qui la passe à la `bll`.
 
 Chaque module du cahier Dev §5.2 a ses fichiers dans chaque couche, par exemple `bll/bll_commande.py`. Le cahier demande des modules séparés sans imposer de couches : les deux sont compatibles.
 
@@ -246,7 +246,7 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | 2 | FastAPI, React et PostgreSQL | — | Recommandés par le cahier Dev §5.1 | Issue des cahiers |
 | 3 | Docker Compose | Service systemd sur Ubuntu (exemple du kit), Kubernetes | Cible du cahier Ops, adaptée au matériel | Issue des cahiers |
 | 4 | Table `creneau_retrait` avec capacité | Heure de retrait libre (cahier Dev §4) | US-05 exige une capacité partagée et limitée | **Proposée** |
-| 5 | Table `gestionnaire_cafeteria` (N:N) | Déduire la cafétéria de l'entité du compte | Une entité peut avoir plusieurs cafétérias ; permet plusieurs gérants | **Proposée** |
+| 5 | Table `gestionnaire_cafeteria` (N:N) | Déduire la cafétéria de l'entité du compte ; une colonne `id_cafeteria` dans `utilisateur` | Une entité peut avoir plusieurs cafétérias ; permet plusieurs gérants | Acceptée le 2026-12-23 |
 | 6 | Prix copié dans la ligne de commande | Relire le prix du produit | L'historique doit rester exact | Issue des cahiers |
 | 7 | Statut ouvert/fermé calculé | Statut stocké (cahier Dev §4.2) | Une seule source de vérité : les horaires | Issue du PRD §5 |
 | 8 | Les quatre couches du kit | Deux couches, routes et services | Structure vérifiable par un test et déjà outillée | Acceptée le 2026-12-16 |
@@ -254,7 +254,7 @@ Aucune de ces hypothèses n'a été vérifiée auprès des cafétérias ou de l'
 | 10 | Images identifiées par SHA | Tag `latest` | Savoir ce qui tourne et pouvoir revenir en arrière | Issue des cahiers |
 | 11 | PostgreSQL dès le développement | SQLite au départ (kit) | Tester les verrous et les types réels | Acceptée le 2026-12-16 |
 | 12 | `uv` et `psycopg` 3 synchrone | `pip` et `requirements.txt` (exemple du cahier Ops) ; pilote asynchrone | Versions verrouillées et Python 3.12 fourni ; code plus simple à écrire et à tester | Acceptée le 2026-12-16 |
-| 13 | `api` → `bll` → `dal` sans raccourci ; session ouverte dans une dépendance de `api` | Une route lit la `dal` directement quand il n'y a pas d'autorisation | Les autorisations vivent dans la `bll` : un raccourci les contourne sans que personne le voie. Le test d'architecture doit refuser `api` → `dal` (Q9, E1-9) | Acceptée le 2026-12-23 |
+| 13 | `api` → `bll` → `dal` sans raccourci ; session ouverte dans une dépendance de `api`. **Seule exception :** `api` importe `app.dal.database.get_db`, rien d'autre de la `dal` | Une route lit la `dal` directement quand il n'y a pas d'autorisation ; `get_db` réexporté par la `bll` | Les autorisations vivent dans la `bll` : un raccourci les contourne sans que personne le voie. Le test d'architecture doit refuser tout autre import `api` → `dal` (Q9, E1-9, E3-1) | Acceptée le 2026-12-23 |
 | 14 | Node 24 LTS partout (postes, `Dockerfile.dev`, CI), fixé par `.nvmrc` et `engines` | Garder Node 22 en CI et fixer npm par `packageManager` | Un seul npm, donc un seul format de lockfile ; pas de dépendance à corepack, qui n'est plus livré avec Node à partir de la version 25 (Q10, E1-15) | Acceptée le 2026-12-23 |
 
 ## 15. Questions ouvertes
