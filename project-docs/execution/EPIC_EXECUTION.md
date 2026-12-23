@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T20:44:18Z
+updated: 2026-12-23T20:50:40Z
 ---
 
 # EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
@@ -36,12 +36,21 @@ Périmètre consolidé dans [ws-func-06](../functional-specs/ws-func-06-qualite-
 ## epic-003-comptes-et-menus
 
 **Workstreams :** WS-01 Auth & Utilisateurs, WS-02 Cafétérias & Entités, WS-03 Menus & Produits
-**Statut :** 🟡 En cours — affinage, en attente de réponses. Voir [epic-003-refinement.md](epic-003-comptes-et-menus/epic-003-refinement.md)
+**Statut :** 🟡 En cours — affinage fait, user stories créées. Affinage : [epic-003-refinement.md](epic-003-comptes-et-menus/epic-003-refinement.md)
 
-Commencé sans attendre epic-002, car les serveurs ne sont pas prêts (`PLAN.md`, Rythme). Le lot de user stories proposé et l'ordre de construction sont dans le fichier d'affinage ; aucune story n'est encore créée.
+Commencé sans attendre epic-002, car les serveurs ne sont pas prêts (`PLAN.md`, Rythme). **Ordre de construction :** US-017 et US-018 d'abord ; puis US-019 → US-020 et, à part, US-021 → US-024 ; ensuite US-022 → US-023 et US-025. Dépendances détaillées dans le fichier d'affinage.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
+| US-017 | Node 24 partout | 🔲 À faire | [US-017.md](epic-003-comptes-et-menus/US-017.md) |
+| US-018 | Couches strictes et session de base | 🔲 À faire | [US-018.md](epic-003-comptes-et-menus/US-018.md) |
+| US-019 | Inscription et connexion | 🔲 À faire | [US-019.md](epic-003-comptes-et-menus/US-019.md) |
+| US-020 | Premier compte direction et contrôle des rôles | 🔲 À faire | [US-020.md](epic-003-comptes-et-menus/US-020.md) |
+| US-021 | Cafétérias et statut d'ouverture | 🔲 À faire | [US-021.md](epic-003-comptes-et-menus/US-021.md) |
+| US-022 | Affectation des gérants | 🔲 À faire | [US-022.md](epic-003-comptes-et-menus/US-022.md) |
+| US-023 | Horaires d'une cafétéria | 🔲 À faire | [US-023.md](epic-003-comptes-et-menus/US-023.md) |
+| US-024 | Menu public | 🔲 À faire | [US-024.md](epic-003-comptes-et-menus/US-024.md) |
+| US-025 | Gestion des produits | 🔲 À faire | [US-025.md](epic-003-comptes-et-menus/US-025.md) |
 
 ---
 

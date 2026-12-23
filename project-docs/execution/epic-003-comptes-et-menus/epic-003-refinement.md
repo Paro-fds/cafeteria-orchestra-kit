@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T21:00:00Z
-updated: 2026-12-23T20:47:48Z
+updated: 2026-12-23T20:50:40Z
 ---
 
 # Affinage — epic-003-comptes-et-menus
@@ -9,7 +9,7 @@ updated: 2026-12-23T20:47:48Z
 **Workstreams :** WS-01 Auth & Utilisateurs, WS-02 Cafétérias & Entités, WS-03 Menus & Produits.
 **Terminé quand :** un changement fait par un gérant est visible par un étudiant, et un gérant ne peut pas modifier une autre cafétéria. Les risques R1 et R3 de `NFR.md` ont un test (`PLAN.md`).
 
-> **Statut : ouvert, décisions prises le 2026-12-23 ; lot de user stories en attente de confirmation.** Tant que l'Epic est ouvert, ses règles vivent ici (`AGENTS.md` §5). Aucune user story n'est créée avant confirmation du lot ci-dessous.
+> **Statut : ouvert, décisions prises le 2026-12-23 ; lot confirmé, user stories US-017 à US-025 créées.** Tant que l'Epic est ouvert, ses règles vivent ici (`AGENTS.md` §5). Aucune user story n'est créée avant confirmation du lot ci-dessous.
 
 ## Décisions déjà prises (2026-12-23)
 
@@ -78,6 +78,5 @@ La numérotation reprend après US-016. Le numéro du cahier (US-01…) est indi
 
 ## Prérequis humains
 
-- Confirmer le lot de user stories ci-dessus.
 - Donner la liste des entités et cafétérias à charger (Q-B) et celle des catégories (Q-C).
 - Fusionner la PR #20 (décisions Q3, Q7, Q9, Q10) avant US-018.
