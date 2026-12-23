@@ -1,8 +1,5 @@
 # Image de DÉVELOPPEMENT local uniquement (pas de production : voir epic-002).
-FROM node:22-alpine
-
-# Le lockfile est produit avec npm 11 ; npm 10 (livré avec node 22) le juge désynchronisé.
-RUN npm install -g npm@11.11.0
+FROM node:24-alpine
 
 WORKDIR /app
 RUN chown node:node /app
