@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T21:00:00Z
-updated: 2026-12-23T20:44:18Z
+updated: 2026-12-23T20:47:48Z
 ---
 
 # Affinage — epic-003-comptes-et-menus
@@ -9,7 +9,7 @@ updated: 2026-12-23T20:44:18Z
 **Workstreams :** WS-01 Auth & Utilisateurs, WS-02 Cafétérias & Entités, WS-03 Menus & Produits.
 **Terminé quand :** un changement fait par un gérant est visible par un étudiant, et un gérant ne peut pas modifier une autre cafétéria. Les risques R1 et R3 de `NFR.md` ont un test (`PLAN.md`).
 
-> **Statut : ouvert, en attente de réponses (Q-A à Q-H).** Tant que l'Epic est ouvert, ses règles vivent ici (`AGENTS.md` §5). Aucune user story n'est créée avant confirmation du lot ci-dessous.
+> **Statut : ouvert, décisions prises le 2026-12-23 ; lot de user stories en attente de confirmation.** Tant que l'Epic est ouvert, ses règles vivent ici (`AGENTS.md` §5). Aucune user story n'est créée avant confirmation du lot ci-dessous.
 
 ## Décisions déjà prises (2026-12-23)
 
@@ -24,31 +24,35 @@ updated: 2026-12-23T20:44:18Z
 
 | # | Constat | Conséquence | Statut |
 |---|---|---|---|
-| E3-1 | `get_db` est dans `app/dal/database.py`. Une route qui veut une session doit donc importer la `dal`, ce que l'ADR 13 interdit. De plus `api` ne peut pas importer `sqlalchemy` (test d'architecture) : une route ne peut pas typer `Session` | L'ADR 13 est inapplicable telle quelle. Voir Q-A | À décider |
+| E3-1 | `get_db` est dans `app/dal/database.py`. Une route qui veut une session doit donc importer la `dal`, ce que l'ADR 13 interdit. De plus `api` ne peut pas importer `sqlalchemy` (test d'architecture) : une route ne peut pas typer `Session` | L'ADR 13 est inapplicable telle quelle. Voir Q-A | Décidé |
 | E3-2 | Sous Windows, Python n'a pas de base de fuseaux IANA : `ZoneInfo("America/Port-au-Prince")` échoue sur les postes sans le paquet PyPI `tzdata`. L'image `python:3.12-slim` n'est pas une garantie non plus | Ajouter `tzdata` aux dépendances du backend (US-021) ; `secu` vérifie l'ajout. Sinon R3 n'est testable qu'en conteneur | À traiter (US-021) |
-| E3-3 | Aucune user story ne crée les entités ni les cafétérias. Sans elles, ni US-01, ni l'affectation des gérants, ni les menus ne sont possibles | Voir Q-B | À décider |
-| E3-4 | Le cahier (§4.2) fait de `categorie_produit.libelle` une valeur unique **globale**, sans dire qui crée les catégories | Voir Q-C | À décider |
-| E3-5 | `NFR.md` demande un test « `429` après trop d'essais de connexion ». Nginx n'existe pas encore (epic-002) : la limite doit être dans le backend pour être testée dans cet Epic | Voir Q-E | À décider |
+| E3-3 | Aucune user story ne crée les entités ni les cafétérias. Sans elles, ni US-01, ni l'affectation des gérants, ni les menus ne sont possibles | Voir Q-B | Décidé |
+| E3-4 | Le cahier (§4.2) fait de `categorie_produit.libelle` une valeur unique **globale**, sans dire qui crée les catégories | Voir Q-C | Décidé |
+| E3-5 | `NFR.md` demande un test « `429` après trop d'essais de connexion ». Nginx n'existe pas encore (epic-002) : la limite doit être dans le backend pour être testée dans cet Epic | Voir Q-E | Décidé |
 | E3-6 | Le cahier stocke `cafeteria.statut` ; l'ADR 7 et le PRD §5 le calculent. La migration suit l'ADR 7 : pas de colonne `statut` | Pris en compte (US-021) |
-| E3-7 | Le cahier impose `UNIQUE (id_cafeteria, jour_semaine)` : une seule plage par jour, sans coupure à midi ni fermeture après minuit | Voir Q-F | À décider |
-| E3-8 | L'ADR 5 (`gestionnaire_cafeteria`, N:N) est encore **Proposée**, alors qu'US-022 en dépend | À valider avec Q-G | À décider |
-| E3-9 | `utilisateur` exige `nom` et `prenom` ; `id_entite` est nul pour la direction et non précisé pour un étudiant | L'inscription demande nom, prénom, e-mail, mot de passe ; l'entité reste facultative (Q-H) | À décider |
-| E3-10 | Le cahier (§5.3) veut une pagination « systématique » des listes volumineuses. Les listes de cet Epic sont courtes (quelques dizaines de cafétérias, un menu par cafétéria) | Pas de pagination dans cet Epic ; à revoir pour les commandes (epic-004) | Recommandation |
+| E3-7 | Le cahier impose `UNIQUE (id_cafeteria, jour_semaine)` : une seule plage par jour, sans coupure à midi ni fermeture après minuit | Voir Q-F | Décidé |
+| E3-8 | L'ADR 5 (`gestionnaire_cafeteria`, N:N) est encore **Proposée**, alors qu'US-022 en dépend | Validée (Q-G) | Décidé |
+| E3-9 | `utilisateur` exige `nom` et `prenom` ; `id_entite` est nul pour la direction et non précisé pour un étudiant | L'inscription demande nom, prénom, e-mail, mot de passe ; l'entité reste facultative (Q-H) | Décidé |
+| E3-10 | Le cahier (§5.3) veut une pagination « systématique » des listes volumineuses. Les listes de cet Epic sont courtes (quelques dizaines de cafétérias, un menu par cafétéria) | Pas de pagination dans cet Epic ; à revoir pour les commandes (epic-004) | Décidé |
 | E3-11 | Restes d'epic-001 qui touchent ce code : E1-14 (identifiants français dans `HomePage.tsx`) et E1-16 (tests `/health` sensibles à `localhost`) | E1-14 avec US-021, qui modifie l'accueil ; E1-16 avec US-018 | À traiter |
 | E3-12 | `frontend/package.json` accepte déjà Node 22, 24 et 26 ; la CI et `Dockerfile.dev` sont en Node 22 | US-017 resserre `engines` sur Node 24 et ajoute `.nvmrc` (ADR 14) | À traiter (US-017) |
 
-## Questions ouvertes, avec recommandation
+## Décisions d'affinage (2026-12-23)
 
-| # | Question | Recommandation |
-|---|---|---|
-| Q-A | Comment ouvrir la session dans `api` sans importer la `dal` (E3-1) ? | **Une seule exception, écrite dans l'ADR 13 :** `api` peut importer `app.dal.database.get_db`, et rien d'autre de la `dal`. Le test d'architecture refuse tout autre import `api` → `dal`. La route reçoit la session sans l'annoter avec un type SQLAlchemy et la passe à la `bll`. C'est l'option la plus lisible ; déplacer `get_db` dans la `bll` la ferait dépendre du stockage |
-| Q-B | Qui crée les entités et les cafétérias (E3-3) ? | **Une commande backend** qui charge un fichier versionné (`backend/data/cafeterias.json`). Ces noms ne sont pas des secrets. Un écran de gestion pour la direction peut venir plus tard ; il n'est pas dans le MVP |
-| Q-C | Qui crée les catégories de produit (E3-4) ? | **Liste fixe**, créée par la migration (plat, boisson, dessert, snack…). Un gérant choisit, il ne crée pas. La liste exacte est à donner par l'équipe |
-| Q-D | Où le navigateur garde-t-il les jetons ? | **Jeton d'accès en mémoire** (15 min), **refresh token dans un cookie `HttpOnly`, `Secure`, `SameSite=Strict`**, limité au chemin `/api/v1/auth` (7 jours). Le JavaScript ne lit jamais le refresh token. C'est la proposition de SOLUTION_DESIGN §7 |
-| Q-E | Où limiter les essais de connexion (E3-5) ? | **Dans le backend**, sur `/api/v1/auth/login`, avec un compteur en mémoire (par adresse IP et par e-mail, 5 essais par minute, à confirmer). Le backend tourne en un seul processus : pas besoin de Redis. Nginx ajoutera sa propre limite en epic-002 (E1-10) |
-| Q-F | Une ou plusieurs plages d'ouverture par jour (E3-7) ? | **Une seule plage par jour**, comme le cahier, avec la fermeture après l'ouverture. On l'assouplira si une cafétéria ferme à midi |
-| Q-G | Valide-t-on l'ADR 5 (`gestionnaire_cafeteria`, plusieurs gérants par cafétéria et plusieurs cafétérias par gérant) ? | **Oui** : c'est la seule façon de couvrir une entité qui a plusieurs cafétérias |
-| Q-H | Bibliothèques : JWT et hachage ? | **PyJWT** et **argon2-cffi**. Elles sont maintenues et ne font qu'une chose chacune ; `python-jose` est peu maintenu. `secu` audite l'ajout (US-019) |
+Toutes les recommandations ont été retenues. Ces règles vivent ici jusqu'à la clôture, sauf celles qui sont déjà des ADR.
+
+| # | Question | Décision | Où |
+|---|---|---|---|
+| Q-A | Ouvrir la session dans `api` sans importer la `dal` (E3-1) | `api` importe `app.dal.database.get_db` et rien d'autre de la `dal`. La route ne type pas la session avec SQLAlchemy et la passe à la `bll` | ADR 13 (PR #20) |
+| Q-B | Création des entités et des cafétérias (E3-3) | Une commande backend charge `backend/data/cafeterias.json`, fichier versionné. Pas d'écran de gestion dans le MVP | Ici |
+| Q-C | Catégories de produit (E3-4) | Liste fixe et commune, créée par la migration. Le gérant choisit sans créer | Ici |
+| Q-D | Stockage des jetons | Jeton d'accès en mémoire (15 min). Refresh token (7 jours) dans un cookie `HttpOnly`, `Secure`, `SameSite=Strict`, au chemin `/api/v1/auth` | Ici |
+| Q-E | Limite des essais de connexion (E3-5) | Dans le backend, compteur en mémoire sur `/api/v1/auth/login`, par adresse IP et par e-mail, 5 essais par minute, puis `429` | Ici |
+| Q-F | Plages d'ouverture (E3-7) | Une seule plage par jour ; la fermeture suit l'ouverture, pas de passage de minuit | Ici |
+| Q-G | ADR 5, `gestionnaire_cafeteria` N:N | Acceptée | ADR 5 (PR #20) |
+| Q-H | Bibliothèques | PyJWT et argon2-cffi ; `secu` audite l'ajout | Ici |
+| E3-9 | Champs d'inscription | Nom, prénom, e-mail, mot de passe ; l'entité est facultative pour un étudiant | Ici |
+| E3-10 | Pagination | Aucune dans cet Epic : les listes sont courtes | Ici |
 
 ## User stories, dans l'ordre de construction
 
@@ -74,6 +78,6 @@ La numérotation reprend après US-016. Le numéro du cahier (US-01…) est indi
 
 ## Prérequis humains
 
-- Répondre à Q-A à Q-H.
+- Confirmer le lot de user stories ci-dessus.
 - Donner la liste des entités et cafétérias à charger (Q-B) et celle des catégories (Q-C).
 - Fusionner la PR #20 (décisions Q3, Q7, Q9, Q10) avant US-018.
