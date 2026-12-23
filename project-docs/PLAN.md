@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T16:34:29Z
+updated: 2026-12-23T18:43:35Z
 ---
 
 # PLAN.md — Plateforme de Cafétéria Fédérée
@@ -16,7 +16,7 @@ updated: 2026-12-16T16:34:29Z
 
 | Epic | Objectif | Workstreams | User stories | Dépend de |
 |---|---|---|---|---|
-| `epic-001-fondations` | Une application vide démarre et chaque PR est vérifiée | WS-06, WS-07 | — | — |
+| `epic-001-fondations` ✅ | Une application vide démarre et chaque PR est vérifiée | WS-06, WS-07 | — | — |
 | `epic-002-environnement-test` | Chaque fusion sur `develop` arrive seule sur TEST | WS-07 | — | epic-001 |
 | `epic-003-comptes-et-menus` | Un étudiant voit où manger, un gérant tient son menu à jour | WS-01, WS-02, WS-03 | US-11, US-01, US-02, US-06, US-07 | epic-001 |
 | `epic-004-commandes` | Un étudiant commande pour un créneau, le gérant traite la commande | WS-04 | US-03, US-04, US-05, US-08 | epic-003 |
@@ -100,6 +100,8 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 **Terminé quand :** chaque membre a lancé le projet sur son poste et une PR cassée volontairement est bloquée.
 
+**Statut :** ✅ Terminé — clos le 2026-12-23, voir `project-docs/execution/epic-001-fondations/epic-001-closeout.md`.
+
 ### epic-002-environnement-test
 
 **Objectif :** une fusion sur `develop` met à jour le site de test sans intervention.
@@ -164,11 +166,12 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 ## Prochaines étapes immédiates
 
-1. Valider ce plan et les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
-2. Répartir les quatre casquettes de l'équipe (`ORCHESTRATION.md` §2 bis).
-3. Créer et protéger la branche `develop` : les agents comparent leur travail à cette branche.
-4. Demander à l'UEH les deux sous-domaines et leur redirection vers `fds-vm` (Q5), car ce délai ne dépend pas de l'équipe.
-5. Lancer la première session `/orchestrer US-012`.
+epic-001 est clos (2026-12-23). Les serveurs ne sont pas prêts : on commence `epic-003` sans attendre `epic-002` (règle de rythme ci-dessus).
+
+1. Répondre à Q3 et Q7 (`SOLUTION_DESIGN.md` §15), puis affiner `epic-003` avec le skill `epic`.
+2. Trancher E1-9 (une route peut-elle appeler la `dal` sans la `bll` ?) avant la première story d'`epic-003`.
+3. Valider les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
+4. Relancer l'UEH pour les deux sous-domaines (Q5) : `epic-002` en dépend.
 
 Le statut quotidien se suit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
 
