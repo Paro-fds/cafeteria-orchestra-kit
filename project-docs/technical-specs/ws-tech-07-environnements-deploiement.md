@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T18:43:19Z
-updated: 2026-12-23T18:58:05Z
+updated: 2026-12-23T21:02:42Z
 ---
 
 # WS-07 — Environnements & Déploiement : implémentation
@@ -32,4 +32,4 @@ updated: 2026-12-23T18:58:05Z
 
 ## Versions d'outils
 
-`frontend/Dockerfile.dev` installe npm 11.11.0, la CI utilise le npm de Node 22. Le lockfile doit rester accepté par les deux (E1-15). Décision : Node 24 LTS partout (ADR 14), pas encore mise en œuvre.
+Node 24 LTS partout : postes, `frontend/Dockerfile.dev` (`node:24-alpine`, avec son npm) et CI. `frontend/.nvmrc` et `engines` (`^24.11.0`) fixent la version ; un seul npm produit donc le lockfile (ADR 14, US-017, constat E1-15).
