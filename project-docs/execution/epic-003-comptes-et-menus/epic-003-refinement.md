@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T21:00:00Z
-updated: 2026-12-24T13:43:42Z
+updated: 2026-12-24T14:39:32Z
 ---
 
 # Affinage — epic-003-comptes-et-menus
@@ -36,7 +36,7 @@ updated: 2026-12-24T13:43:42Z
 | E3-10 | Le cahier (§5.3) veut une pagination « systématique » des listes volumineuses. Les listes de cet Epic sont courtes (quelques dizaines de cafétérias, un menu par cafétéria) | Pas de pagination dans cet Epic ; à revoir pour les commandes (epic-004) | Décidé |
 | E3-11 | Restes d'epic-001 qui touchent ce code : E1-14 (identifiants français dans `HomePage.tsx`) et E1-16 (tests `/health` sensibles à `localhost`) | E1-14 avec US-021, qui modifie l'accueil ; E1-16 avec US-018 | E1-16 traité (US-018) ; E1-14 à traiter (US-021) |
 | E3-12 | `frontend/package.json` accepte déjà Node 22, 24 et 26 ; la CI et `Dockerfile.dev` sont en Node 22 | US-017 resserre `engines` sur Node 24 et ajoute `.nvmrc` (ADR 14) | À traiter (US-017) |
-| E3-13 | Revue d'US-018 : le test d'architecture lit les imports statiques (AST) ; `importlib.import_module` ou `__import__` y échappent, pour toutes les couches. Il manque aussi un cas refusé dédié à `import app.dal` seul, couvert par le même mécanisme | Non bloquant : un contournement volontaire passe, pas un oubli. À trancher par l'équipe : le couvrir (`dev`) ou le noter comme limite dans `ws-tech-06` | À trancher |
+| E3-13 | Revue d'US-018 : le test d'architecture lit les imports statiques (AST) ; `importlib.import_module` ou `__import__` y échappent, pour toutes les couches. Il manque aussi un cas refusé dédié à `import app.dal` seul, couvert par le même mécanisme | Non bloquant : un contournement volontaire passe, pas un oubli. L'équipe a choisi de le noter comme limite, sans le couvrir : `ws-tech-06` § Tests d'architecture | Décidé |
 
 ## Décisions d'affinage (2026-12-23)
 
