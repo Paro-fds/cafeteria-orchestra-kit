@@ -17,6 +17,7 @@ from sqlalchemy.pool import NullPool
 
 from app.dal import dal_health, database
 from app.main import app
+from tests.support import resolve_host_to_ipv4
 
 
 class FreezableRelay:
@@ -84,7 +85,7 @@ class FreezableRelay:
 @pytest.fixture
 def relay(test_database_url):
     url = make_url(test_database_url.get_secret_value())
-    relay = FreezableRelay(url.host, url.port or 5432)
+    relay = FreezableRelay(resolve_host_to_ipv4(url.host), url.port or 5432)
     yield relay
     relay.close()
 

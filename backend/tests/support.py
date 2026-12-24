@@ -1,5 +1,6 @@
 """Résolution de la base de TEST, sans effet de bord (testable)."""
 
+import socket
 from collections.abc import Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -39,3 +40,12 @@ def resolve_test_database_url(environ: Mapping[str, str], dotenv_path: Path) -> 
             f"{TEST_URL_VARIABLE} doit désigner une base dont le nom contient « test »."
         )
     return value
+
+
+def resolve_host_to_ipv4(host: str) -> str:
+    """Adresse IPv4 d'un nom d'hôte, résolue une fois pour toutes.
+
+    Sous Windows, « localhost » tente d'abord ::1 et perd du temps avant de
+    retomber sur 127.0.0.1 (E1-16). Les tests sensibles au délai se connectent
+    donc à l'adresse, pas au nom : leur résultat ne dépend plus de la résolution."""
+    return socket.getaddrinfo(host, None, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
