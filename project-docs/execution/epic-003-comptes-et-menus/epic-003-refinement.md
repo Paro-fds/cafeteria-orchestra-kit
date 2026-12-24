@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T21:00:00Z
-updated: 2026-12-23T20:50:40Z
+updated: 2026-12-24T13:43:42Z
 ---
 
 # Affinage — epic-003-comptes-et-menus
@@ -34,8 +34,9 @@ updated: 2026-12-23T20:50:40Z
 | E3-8 | L'ADR 5 (`gestionnaire_cafeteria`, N:N) est encore **Proposée**, alors qu'US-022 en dépend | Validée (Q-G) | Décidé |
 | E3-9 | `utilisateur` exige `nom` et `prenom` ; `id_entite` est nul pour la direction et non précisé pour un étudiant | L'inscription demande nom, prénom, e-mail, mot de passe ; l'entité reste facultative (Q-H) | Décidé |
 | E3-10 | Le cahier (§5.3) veut une pagination « systématique » des listes volumineuses. Les listes de cet Epic sont courtes (quelques dizaines de cafétérias, un menu par cafétéria) | Pas de pagination dans cet Epic ; à revoir pour les commandes (epic-004) | Décidé |
-| E3-11 | Restes d'epic-001 qui touchent ce code : E1-14 (identifiants français dans `HomePage.tsx`) et E1-16 (tests `/health` sensibles à `localhost`) | E1-14 avec US-021, qui modifie l'accueil ; E1-16 avec US-018 | À traiter |
+| E3-11 | Restes d'epic-001 qui touchent ce code : E1-14 (identifiants français dans `HomePage.tsx`) et E1-16 (tests `/health` sensibles à `localhost`) | E1-14 avec US-021, qui modifie l'accueil ; E1-16 avec US-018 | E1-16 traité (US-018) ; E1-14 à traiter (US-021) |
 | E3-12 | `frontend/package.json` accepte déjà Node 22, 24 et 26 ; la CI et `Dockerfile.dev` sont en Node 22 | US-017 resserre `engines` sur Node 24 et ajoute `.nvmrc` (ADR 14) | À traiter (US-017) |
+| E3-13 | Revue d'US-018 : le test d'architecture lit les imports statiques (AST) ; `importlib.import_module` ou `__import__` y échappent, pour toutes les couches. Il manque aussi un cas refusé dédié à `import app.dal` seul, couvert par le même mécanisme | Non bloquant : un contournement volontaire passe, pas un oubli. À trancher par l'équipe : le couvrir (`dev`) ou le noter comme limite dans `ws-tech-06` | À trancher |
 
 ## Décisions d'affinage (2026-12-23)
 

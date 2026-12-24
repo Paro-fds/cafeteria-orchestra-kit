@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T20:50:40Z
+updated: 2026-12-24T13:43:42Z
 ---
 
 # EPIC_EXECUTION.md — Plateforme de Cafétéria Fédérée
@@ -43,7 +43,7 @@ Commencé sans attendre epic-002, car les serveurs ne sont pas prêts (`PLAN.md`
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-017 | Node 24 partout | 🔲 À faire | [US-017.md](epic-003-comptes-et-menus/US-017.md) |
-| US-018 | Couches strictes et session de base | 🔲 À faire | [US-018.md](epic-003-comptes-et-menus/US-018.md) |
+| US-018 | Couches strictes et session de base | 🟡 En cours | [US-018.md](epic-003-comptes-et-menus/US-018.md) |
 | US-019 | Inscription et connexion | 🔲 À faire | [US-019.md](epic-003-comptes-et-menus/US-019.md) |
 | US-020 | Premier compte direction et contrôle des rôles | 🔲 À faire | [US-020.md](epic-003-comptes-et-menus/US-020.md) |
 | US-021 | Cafétérias et statut d'ouverture | 🔲 À faire | [US-021.md](epic-003-comptes-et-menus/US-021.md) |
