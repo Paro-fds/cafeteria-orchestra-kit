@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T18:43:19Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-23T18:58:05Z
 ---
 
 # WS-07 — Environnements & Déploiement : implémentation
@@ -32,4 +32,4 @@ updated: 2026-12-23T18:43:35Z
 
 ## Versions d'outils
 
-`frontend/Dockerfile.dev` installe npm 11.11.0, la CI utilise le npm de Node 22. Le lockfile doit rester accepté par les deux (E1-15, décision ouverte).
+`frontend/Dockerfile.dev` installe npm 11.11.0, la CI utilise le npm de Node 22. Le lockfile doit rester accepté par les deux (E1-15). Décision : Node 24 LTS partout (ADR 14), pas encore mise en œuvre.

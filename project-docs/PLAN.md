@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-29T17:14:28Z
 ---
 
 # PLAN.md — Plateforme de Cafétéria Fédérée
@@ -166,11 +166,11 @@ Les user stories détaillées s'écrivent à l'affinage de chaque Epic. Les trav
 
 ## Prochaines étapes immédiates
 
-epic-001 est clos (2026-12-23). Les serveurs ne sont pas prêts : on commence `epic-003` sans attendre `epic-002` (règle de rythme ci-dessus).
+epic-001 est clos (2026-12-23). Les serveurs ne sont pas prêts : `epic-003` est en cours sans attendre `epic-002` (règle de rythme ci-dessus). Q3, Q7, Q9, Q10 et E1-9 sont tranchées (ADR 13 et 14) ; l'affinage d'`epic-003` est fait.
 
-1. Répondre à Q3 et Q7 (`SOLUTION_DESIGN.md` §15), puis affiner `epic-003` avec le skill `epic`.
-2. Trancher E1-9 (une route peut-elle appeler la `dal` sans la `bll` ?) avant la première story d'`epic-003`.
-3. Valider les décisions **Proposées** de `SOLUTION_DESIGN.md` §14.
+1. Faire relire et fusionner les PR dans l'ordre de leurs chaînes : #20 puis #22 (US-017), #21 puis #23 (US-018). Passer ensuite US-017 et US-018 à Terminé.
+2. Construire la suite d'`epic-003` dans l'ordre de `EPIC_EXECUTION.md` : US-019 → US-020 et, à part, US-021 → US-024.
+3. Valider l'ADR 4 (`creneau_retrait`), seule décision encore **Proposée** de `SOLUTION_DESIGN.md` §14, avant `epic-004`.
 4. Relancer l'UEH pour les deux sous-domaines (Q5) : `epic-002` en dépend.
 
 Le statut quotidien se suit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
