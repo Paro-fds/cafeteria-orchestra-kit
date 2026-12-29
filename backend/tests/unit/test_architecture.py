@@ -26,13 +26,20 @@ FORBIDDEN = {
     "entities": {"dal", "bll", "api", "main"} | STORAGE | WEB,
     "dal": {"bll", "api", "main"} | WEB,
     "bll": {"api", "main"} | STORAGE | WEB,
-    "api": {"main"} | STORAGE,
+    "api": {"main", "dal"} | STORAGE,  # la seule exception : ALLOWED_IMPORTS
     "core": {"entities", "dal", "bll", "api", "main"} | STORAGE,
     "root": STORAGE,  # app/main.py assemble l'application, sans toucher à la base
 }
 
+# Exceptions à FORBIDDEN, par couche (ADR 13) : une route importe de la dal
+# `get_db`, qui ouvre la session, et rien d'autre. `engine`, `SessionLocal`,
+# le module `database` lui-même et les modules `dal_*` restent refusés.
+ALLOWED_IMPORTS = {"api": {"dal.database.get_db"}}
 
-def _imported_modules(module: str, is_package: bool, tree: ast.AST) -> set[str]:
+
+def _imported_modules(
+    module: str, is_package: bool, tree: ast.AST, allowed_names: frozenset[str] = frozenset()
+) -> set[str]:
     """Noms pointés complets des modules importés (relatifs résolus)."""
     package = module.split(".") if is_package else module.split(".")[:-1]
     found: set[str] = set()
@@ -47,7 +54,10 @@ def _imported_modules(module: str, is_package: bool, tree: ast.AST) -> set[str]:
                 base_name = ".".join(base)
             else:
                 base_name = node.module or ""
-            found.add(base_name)
+            # `from app.dal.database import get_db` n'importe que get_db : le module
+            # parent n'est compté que si un autre nom est importé avec lui.
+            if not all(f"{base_name}.{alias.name}" in allowed_names for alias in node.names):
+                found.add(base_name)
             # `from app import dal` importe en réalité le module app.dal.
             found.update(f"{base_name}.{alias.name}" for alias in node.names)
     return found
@@ -61,10 +71,14 @@ def find_violations(module: str, source: str, is_package: bool = False) -> list[
     if layer not in FORBIDDEN:
         return []
 
+    allowed = ALLOWED_IMPORTS.get(layer, set())
+    allowed_names = frozenset(f"app.{name}" for name in allowed)
     violations = []
-    for imported in sorted(_imported_modules(module, is_package, ast.parse(source))):
+    for imported in sorted(_imported_modules(module, is_package, ast.parse(source), allowed_names)):
         internal = imported.split(".")[1:] if imported.split(".")[0] == "app" else None
         candidates = [".".join(internal)] if internal else [imported]
+        if candidates[0] in allowed:
+            continue
         for candidate in candidates:
             for forbidden in FORBIDDEN[layer]:
                 if candidate == forbidden or candidate.startswith(forbidden + "."):
@@ -134,6 +148,19 @@ def test_app_respects_layer_direction():
         ("app.core.logging", "from app.main import app"),
         ("app.main", "from sqlalchemy import text"),
         ("app.main", "import psycopg"),
+        ("app.api.health", "from app.dal import dal_health"),
+        ("app.api.health", "from app.dal.dal_health import check"),
+        ("app.api.health", "import app.dal.dal_health"),
+        ("app.api.health", "from ..dal import dal_health"),
+        ("app.api.health", "from ..dal.database import engine"),
+        ("app.api.health", "from app.dal.database import engine"),
+        ("app.api.health", "from app.dal.database import SessionLocal"),
+        ("app.api.health", "from app.dal.database import get_db, engine"),
+        ("app.api.health", "from app.dal.database import *"),
+        ("app.api.health", "import app.dal.database"),
+        ("app.api.health", "from app.dal import database"),
+        ("app.api.health", "from .. import dal"),
+        ("app.api.v1.menus", "from ...dal import dal_menu"),
     ],
 )
 def test_checker_detects_forbidden_imports(module, source):
@@ -155,6 +182,10 @@ def test_checker_detects_forbidden_imports(module, source):
         ("app.core.exception_handlers", "from fastapi import FastAPI"),
         ("app.main", "from app.api import health"),
         ("app.main", "from app.dal import database"),
+        ("app.api.health", "from app.dal.database import get_db"),
+        ("app.api.health", "from ..dal.database import get_db"),
+        ("app.api.v1.menus", "from ...dal.database import get_db"),
+        ("app.api.v1.menus", "from app.dal.database import get_db as session_dependency"),
     ],
 )
 def test_checker_accepts_allowed_imports(module, source):

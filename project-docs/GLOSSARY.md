@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-12-16T15:04:03Z
+updated: 2026-12-23T20:50:40Z
 ---
 
 # GLOSSARY.md — Plateforme de Cafétéria Fédérée
@@ -16,6 +16,7 @@ updated: 2026-12-16T15:04:03Z
 
 | Terme | Définition | Identifiant |
 |---|---|---|
+| **Visiteur** | Personne non connectée. Consulte cafétérias, horaires et menus (PRD §5, règle 8) ; ne commande pas | — |
 | **Étudiant** | Consulte les menus, commande et suit ses commandes | `etudiant` |
 | **Gérant** | Administre uniquement les cafétérias qui lui sont affectées. Les cahiers disent « administrateur de cafétéria » : c'est la même personne | `admin_cafeteria` |
 | **Direction** | Supervise toutes les cafétérias et affecte les gérants | `admin_direction` |

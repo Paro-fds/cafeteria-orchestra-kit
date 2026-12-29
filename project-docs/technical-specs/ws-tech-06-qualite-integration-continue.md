@@ -1,6 +1,6 @@
 ---
 created: 2026-12-23T18:43:19Z
-updated: 2026-12-23T18:43:35Z
+updated: 2026-12-24T14:39:32Z
 ---
 
 # WS-06 — Qualité & Intégration continue : implémentation
@@ -29,7 +29,9 @@ Aucun code de sortie n'est masqué (`continue-on-error`, `|| true` ou pipe) : c'
 
 ## Tests d'architecture
 
-- **Backend :** un test échoue si une couche importe une couche interdite (`SOLUTION_DESIGN.md` §4, ADR 8). Il tourne dans `backend-tests`. Question ouverte : une route peut-elle appeler la `dal` directement (E1-9) ?
+- **Backend :** un test échoue si une couche importe une couche interdite (`SOLUTION_DESIGN.md` §4, ADR 8). Il tourne dans `backend-tests`. Règle `api` → `dal` (ADR 13, US-018) : une route n'importe de la `dal` que `app.dal.database.get_db`, qui ouvre la session. Sont refusés depuis `api` : `from app.dal import dal_x`, `from app.dal.dal_x import y`, `import app.dal.dal_x`, les formes relatives (`from ..dal import dal_x`), `engine`, `SessionLocal`, `import app.dal.database` et `from app.dal import database`. Les cas acceptés et refusés sont des tests paramétrés dans `tests/unit/test_architecture.py`.
+- **Limite connue du test d'architecture (E3-13) :** le test lit les imports écrits dans le code (analyse statique de l'AST). Un import dynamique, `importlib.import_module(...)` ou `__import__(...)`, lui échappe, et cela vaut pour toutes les couches. La règle arrête un oubli, pas un contournement volontaire : la revue de code reste chargée de refuser un import dynamique entre couches.
+- **Tests de `/health` et Windows (E1-16) :** les tests sensibles au délai se connectent à l'adresse IPv4 résolue (`resolve_host_to_ipv4` dans `tests/support.py`), pas au nom de l'hôte : ils passent que `TEST_DATABASE_URL` dise `localhost` ou `127.0.0.1`.
 - **Frontend :** Steiger (`npm run lint:arch`) contrôle les couches Feature-Sliced Design ; `tests/pure/` s'exécute sans DOM.
 
 ## Protection des branches

@@ -7,16 +7,25 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 
 from app.dal import dal_health, database
 from app.main import app
+from tests.support import resolve_host_to_ipv4
 
 
 @pytest.fixture
-def client():
+def client(test_database_url, monkeypatch):
+    # Le contrôle de /health se connecte à l'adresse IPv4, pas au nom de la base :
+    # les tests sensibles au délai ne dépendent pas de la résolution (E1-16).
+    url = make_url(test_database_url.get_secret_value())
+    pinned = url.set(host=resolve_host_to_ipv4(url.host)).render_as_string(hide_password=False)
+    health_engine = database.build_engine(pinned, poolclass=NullPool)
+    monkeypatch.setattr(database, "health_engine", health_engine)
     with TestClient(app) as test_client:
         yield test_client
+    health_engine.dispose()
 
 
 def _closed_local_port() -> int:
